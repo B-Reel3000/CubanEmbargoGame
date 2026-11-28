@@ -48,9 +48,15 @@ public class UIManager : MonoBehaviour
     [SerializeField] private GameObject feedbackPanel;
     [SerializeField] private TMP_Text feedbackText;
 
+    private const int DaysPerLevel = 14;
+
     private Button[] actionButtons;
     private GameObject[] menuButtons;
     private GameManager gameManager;
+
+    // ======================================
+    // INITIALIZATION
+    // ======================================
 
     public bool Initialize(GameManager manager)
     {
@@ -67,6 +73,7 @@ public class UIManager : MonoBehaviour
             treatPatientsButton
         };
 
+        // Teammate's separate menu buttons.
         menuButtons = new GameObject[]
         {
             playButton,
@@ -98,14 +105,17 @@ public class UIManager : MonoBehaviour
         return true;
     }
 
-
     bool ValidateReferences()
     {
         if (gameManager == null ||
-            levelText == null || dayText == null ||
-            moneyText == null || foodText == null ||
-            fuelText == null || medicineText == null ||
-            healthText == null || clinicText == null ||
+            levelText == null ||
+            dayText == null ||
+            moneyText == null ||
+            foodText == null ||
+            fuelText == null ||
+            medicineText == null ||
+            healthText == null ||
+            clinicText == null ||
             eventPanel == null ||
             eventDescriptionText == null ||
             choice1Button == null ||
@@ -119,6 +129,7 @@ public class UIManager : MonoBehaviour
         {
             Debug.LogError(
                 "UIManager has missing Inspector references!");
+
             return false;
         }
 
@@ -128,6 +139,7 @@ public class UIManager : MonoBehaviour
             {
                 Debug.LogError(
                     "UIManager is missing an action button!");
+
                 return false;
             }
         }
@@ -142,13 +154,18 @@ public class UIManager : MonoBehaviour
     void SetGameplayAppearance(bool gameplay)
     {
         menuPanel.SetActive(!gameplay);
+
         topHUDBackground.enabled = gameplay;
         topHUDFrame.enabled = gameplay;
+
         bottomActionBackground.enabled = gameplay;
         bottomHUDFrame.enabled = gameplay;
     }
 
-    void SetButton(Button button, bool visible, string label)
+    void SetButton(
+        Button button,
+        bool visible,
+        string label)
     {
         button.gameObject.SetActive(visible);
 
@@ -180,9 +197,13 @@ public class UIManager : MonoBehaviour
         clinicText.transform.parent.gameObject.SetActive(false);
     }
 
+    // Preserves teammate's menu button system.
     public void ToggleMenuButtons(bool state)
     {
-        foreach (GameObject button in menuButtons) { button.SetActive(state); }
+        foreach (GameObject button in menuButtons)
+        {
+            button.SetActive(state);
+        }
     }
 
     // ======================================
@@ -207,27 +228,41 @@ public class UIManager : MonoBehaviour
     // ======================================
 
     public void UpdateResources(
-        ResourceManager resources, int level, int day)
+        ResourceManager resources,
+        int level,
+        int day)
     {
         moneyText.transform.parent.gameObject.SetActive(true);
         foodText.transform.parent.gameObject.SetActive(true);
         fuelText.transform.parent.gameObject.SetActive(true);
         medicineText.transform.parent.gameObject.SetActive(true);
         healthText.transform.parent.gameObject.SetActive(true);
-        clinicText.transform.parent.gameObject.SetActive(level == 2);
+
+        clinicText.transform.parent.gameObject.SetActive(
+            level == 2);
 
         levelText.text = level == 1
             ? "Level 1: Havana"
             : "Level 2: Rural Clinic";
 
-        dayText.text = "Day " + day + " / 7";
+        // UPDATED: Both levels now last 14 days.
+        dayText.text =
+            "Day " + day + " / " + DaysPerLevel;
 
-        moneyText.text = "Money: $" + resources.Money;
-        foodText.text = "Food: " + resources.Food;
-        fuelText.text = "Fuel: " + resources.Fuel;
+        moneyText.text =
+            "Money: $" + resources.Money;
+
+        foodText.text =
+            "Food: " + resources.Food;
+
+        fuelText.text =
+            "Fuel: " + resources.Fuel;
+
         medicineText.text =
             "Medicine: " + resources.Medicine;
-        healthText.text = "Health: " + resources.Health;
+
+        healthText.text =
+            "Health: " + resources.Health;
 
         clinicText.text =
             "Clinic: " + resources.ClinicCondition;
@@ -241,7 +276,9 @@ public class UIManager : MonoBehaviour
     {
         SetGameplayAppearance(false);
         HideFeedback();
+
         eventPanel.SetActive(false);
+        popupPanel.SetActive(false);
 
         HideResources();
         HideActionButtons();
@@ -249,8 +286,15 @@ public class UIManager : MonoBehaviour
         levelText.text = "";
         dayText.text = "";
 
-        foreach(GameObject button in menuButtons) { button.SetActive(true); }
+        foreach (GameObject button in menuButtons)
+        {
+            button.SetActive(true);
+        }
     }
+
+    // ======================================
+    // HELP SCREEN
+    // ======================================
 
     public void ShowHelp()
     {
@@ -264,17 +308,30 @@ public class UIManager : MonoBehaviour
 
         popupPanel.SetActive(true);
 
+        // UPDATED: Instructions reflect the new
+        // 14-day levels and resource mechanics.
         menuPopupText.text =
             "HOW TO PLAY\n\n" +
-            "Survive 7 days in each of two levels.\n\n" +
+            "Survive 14 days in each of two levels.\n\n" +
             "Manage money, food, fuel, medicine and health.\n\n" +
-            "Choose one daily action using the buttons.\n\n" +
-            "Random encounters require decisions.\n\n" +
-            "In Level 2, maintain the community clinic.\n\n" +
-            "Keep health above zero to survive.";
+            "Choose one action per day.\n\n" +
+            "Your family consumes 2 Food every day.\n" +
+            "Fuel is used every other day.\n\n" +
+            "Use Medicine to heal your family in Havana.\n\n" +
+            "Random encounters require difficult decisions.\n\n" +
+            "In Level 2, maintain the community clinic " +
+            "by treating patients with Medicine.\n\n" +
+            "Keep Health and Clinic condition above zero.";
 
-        foreach (GameObject button in menuButtons) { button.SetActive(false); }
+        foreach (GameObject button in menuButtons)
+        {
+            button.SetActive(false);
+        }
     }
+
+    // ======================================
+    // CREDITS SCREEN
+    // ======================================
 
     public void ShowCredits()
     {
@@ -298,7 +355,10 @@ public class UIManager : MonoBehaviour
             "Tyler A Prince\n\n" +
             "Educational Resource Management Game";
 
-        foreach (GameObject button in menuButtons) { button.SetActive(false); }
+        foreach (GameObject button in menuButtons)
+        {
+            button.SetActive(false);
+        }
     }
 
     // ======================================
@@ -306,46 +366,100 @@ public class UIManager : MonoBehaviour
     // ======================================
 
     public void ShowDay(
-        ResourceManager resources, int level, int day)
+        ResourceManager resources,
+        int level,
+        int day)
     {
         SetGameplayAppearance(true);
         HideFeedback();
+
         eventPanel.SetActive(false);
+        popupPanel.SetActive(false);
+
+        // Menu controls stay separate.
+        ToggleMenuButtons(false);
 
         UpdateResources(resources, level, day);
 
-        SetButton(actionButtons[0], true, "Buy Food\n($12)");
-        SetButton(actionButtons[1], true, "Buy Fuel\n($10)");
-        SetButton(actionButtons[2], true, "Buy Medicine\n($15)");
-        SetButton(actionButtons[3], true, "Work\n");
-        SetButton(actionButtons[4], true, "Rest\n");
-        SetButton(actionButtons[5], true, "Seek Assistance\n");
+        SetButton(
+            actionButtons[0],
+            true,
+            "Buy Food\n($12)");
 
-        SetButton(actionButtons[6], level == 2, "Treat Patients\n");
+        SetButton(
+            actionButtons[1],
+            true,
+            "Buy Fuel\n($10)");
+
+        SetButton(
+            actionButtons[2],
+            true,
+            "Buy Medicine\n($15)");
+
+        SetButton(
+            actionButtons[3],
+            true,
+            "Work\n");
+
+        SetButton(
+            actionButtons[4],
+            true,
+            "Rest\n");
+
+        SetButton(
+            actionButtons[5],
+            true,
+            "Seek Assistance\n");
+
+        // UPDATED:
+        // Level 1: Use Medicine for family Health.
+        // Level 2: Treat Patients for Clinic condition.
+        SetButton(
+            actionButtons[6],
+            true,
+            level == 1
+                ? "Use Medicine\n(1)"
+                : "Treat Patients\n(1)");
     }
 
+    // ======================================
+    // LEVEL 2 TRANSITION
+    // ======================================
+
+    // Preserved from teammate's UIManager.
     public void LevelTwoIntroPanel()
     {
         Time.timeScale = 0f;
+
         StartCoroutine(LevelTwoTransition());
     }
 
     IEnumerator LevelTwoTransition()
     {
         fadePanel.GetComponent<Image>().raycastTarget = true;
+
         for (int i = 0; i < 51; i++)
         {
-            fadePanel.GetComponent<Image>().color = new Color(0, 0, 0, i * 0.02f);
+            fadePanel.GetComponent<Image>().color =
+                new Color(0, 0, 0, i * 0.02f);
+
             yield return new WaitForSecondsRealtime(0.02f);
         }
+
         Time.timeScale = 1f;
+
         blockerPanel.SetActive(true);
+
         yield return new WaitForSecondsRealtime(1f);
+
         for (int i = 51; i > 0; i--)
         {
-            fadePanel.GetComponent<Image>().color = new Color(0, 0, 0, i * 0.02f);
+            fadePanel.GetComponent<Image>().color =
+                new Color(0, 0, 0, i * 0.02f);
+
             yield return new WaitForSecondsRealtime(0.02f);
         }
+
         fadePanel.GetComponent<Image>().raycastTarget = false;
     }
 
@@ -371,65 +485,102 @@ public class UIManager : MonoBehaviour
             events.GetEventDescription();
 
         SetButton(
-            choice1Button, true, events.GetChoiceText(1));
+            choice1Button,
+            true,
+            events.GetChoiceText(1));
 
         SetButton(
-            choice2Button, true, events.GetChoiceText(2));
+            choice2Button,
+            true,
+            events.GetChoiceText(2));
 
         SetButton(
-            choice3Button, true, events.GetChoiceText(3));
+            choice3Button,
+            true,
+            events.GetChoiceText(3));
     }
 
     // ======================================
-    // GAME OVER / VICTORY
+    // GAME OVER
     // ======================================
 
     public void ShowGameOver(
-        string reason, int level, int day)
+        string reason,
+        int level,
+        int day)
     {
         SetGameplayAppearance(false);
         HideFeedback();
         HideActionButtons();
         HideResources();
-        
+
         levelText.text = "";
         dayText.text = "";
 
         eventPanel.SetActive(true);
 
         eventDescriptionText.text =
-            "GAME OVER\n\n" + reason +
-            "You made it to Level " + level + " - Day " + day +
+            "GAME OVER\n\n" +
+            reason + "\n\n" +
+            "You made it to Level " +
+            level + " - Day " + day +
             "\n\nYour journey has ended.";
 
-        SetButton(choice1Button, true, "Retry");
-        SetButton(choice2Button, true, "Main Menu");
-        SetButton(choice3Button, false, "");
+        SetButton(
+            choice1Button,
+            true,
+            "Retry");
+
+        SetButton(
+            choice2Button,
+            true,
+            "Main Menu");
+
+        SetButton(
+            choice3Button,
+            false,
+            "");
     }
 
-    public void ShowVictory(ResourceManager resources)
+    // ======================================
+    // VICTORY
+    // ======================================
+
+    public void ShowVictory(
+        ResourceManager resources)
     {
         SetGameplayAppearance(false);
         HideFeedback();
         HideActionButtons();
         HideResources();
-        
+
         levelText.text = "";
         dayText.text = "";
-        
+
         eventPanel.SetActive(true);
 
         eventDescriptionText.text =
             "YOU SURVIVED!\n\n" +
-            "You completed both levels.\n\n" +
+            "You completed both 14-day levels.\n\n" +
             "Final Health: " + resources.Health + "\n" +
             "Remaining Food: " + resources.Food + "\n" +
             "Remaining Money: $" + resources.Money + "\n" +
             "Clinic Condition: " +
             resources.ClinicCondition;
 
-        SetButton(choice1Button, true, "Play Again");
-        SetButton(choice2Button, true, "Main Menu");
-        SetButton(choice3Button, false, "");
+        SetButton(
+            choice1Button,
+            true,
+            "Play Again");
+
+        SetButton(
+            choice2Button,
+            true,
+            "Main Menu");
+
+        SetButton(
+            choice3Button,
+            false,
+            "");
     }
 }

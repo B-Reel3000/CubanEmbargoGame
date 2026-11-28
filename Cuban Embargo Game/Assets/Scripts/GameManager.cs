@@ -29,12 +29,17 @@ public class GameManager : MonoBehaviour
     private int level;
     private int day;
 
-    private const int DaysPerLevel = 7;
-    private const float EventChance = 0.45f;
+    private const int DaysPerLevel = 14;
+
+    // Reduced from 45% to 25%.
+    private const float EventChance = 0.25f;
 
     private string pendingActionDescription;
 
-    // Stores resource values before each daily action.
+    // ======================================
+    // RESOURCE SNAPSHOT
+    // ======================================
+
     private struct ResourceSnapshot
     {
         public int money;
@@ -65,10 +70,12 @@ public class GameManager : MonoBehaviour
         if (introTransition == null)
             introTransition = GetComponent<IntroTransition>();
 
-        if (resources == null || events == null || ui == null)
+        if (resources == null ||
+            events == null ||
+            ui == null)
         {
             Debug.LogError(
-                "GameManager is missing one or more systems!");
+                "GameManager is missing required components!");
 
             enabled = false;
             return;
@@ -77,25 +84,27 @@ public class GameManager : MonoBehaviour
         if (!ui.Initialize(this))
         {
             Debug.LogError(
-                "GameManager could not initialize the UI.");
+                "Failed to initialize UIManager!");
 
             enabled = false;
             return;
         }
 
-        ShowMenu();
-
         Time.timeScale = 1f;
+
+        ShowMenu();
     }
 
     // ======================================
-    // MENU / NAVIGATION
+    // MENU
     // ======================================
 
     void ShowMenu()
     {
         state = GameState.Menu;
+
         ui.ShowMenu();
+        ui.ToggleMenuButtons(true);
     }
 
     public void ShowHelp()
@@ -116,36 +125,33 @@ public class GameManager : MonoBehaviour
     }
 
     // ======================================
-    // INTRODUCTION SEQUENCE
+    // INTRODUCTION
     // ======================================
 
     public void StartIntro()
     {
+        if (state == GameState.Intro)
+            return;
+
         ui.ToggleMenuButtons(false);
 
-        // Prevent gameplay inputs during the introduction.
         state = GameState.Intro;
-
-        Debug.Log("Starting cinematic introduction...");
 
         if (introTransition != null)
         {
-            // Play the introduction, then start the game.
             introTransition.PlayIntro(StartNewGame);
         }
         else
         {
-            // If no transition exists, still allow gameplay.
             Debug.LogWarning(
-                "IntroTransition not found. " +
-                "Starting gameplay directly.");
+                "IntroTransition missing. Starting directly.");
 
             StartNewGame();
         }
     }
 
     // ======================================
-    // BUTTON INPUT
+    // BUTTON HANDLING
     // ======================================
 
     public void OnActionButton(int buttonNumber)
@@ -185,17 +191,19 @@ public class GameManager : MonoBehaviour
     }
 
     // ======================================
-    // GAME START
+    // START GAME
     // ======================================
 
     void StartNewGame()
     {
+        Time.timeScale = 1f;
+
         level = 1;
         day = 1;
 
         resources.ResetResources();
 
-        Debug.Log("Starting Level 1: Havana");
+        pendingActionDescription = "";
 
         ShowDay();
     }
@@ -206,11 +214,14 @@ public class GameManager : MonoBehaviour
 
         ui.ShowDay(resources, level, day);
 
-        Debug.Log("Level " + level + " - Day " + day);
+        Debug.Log(
+            "Level " + level +
+            " - Day " + day +
+            " / " + DaysPerLevel);
     }
 
     // ======================================
-    // RESOURCE SNAPSHOTS / FEEDBACK
+    // RESOURCE TRACKING
     // ======================================
 
     ResourceSnapshot CaptureResources()
@@ -239,8 +250,8 @@ public class GameManager : MonoBehaviour
         string prefix = currency ? "$" : "";
 
         changes.Add(
-            label + " " + sign +
-            prefix + Mathf.Abs(amount));
+            label + " " +
+            sign + prefix + Mathf.Abs(amount));
     }
 
     string GetNetResourceChanges()
@@ -286,7 +297,7 @@ public class GameManager : MonoBehaviour
             return "No net resource changes.";
 
         return "Net changes: " +
-               string.Join(" | ", changes);
+            string.Join(" | ", changes);
     }
 
     // ======================================
@@ -295,11 +306,14 @@ public class GameManager : MonoBehaviour
 
     void TakeAction(int action)
     {
-        // Save resources before the daily action.
         dayStartResources = CaptureResources();
 
         switch (action)
         {
+            // ----------------------------------
+            // BUY FOOD
+            // ----------------------------------
+
             case 1:
                 if (!resources.SpendMoney(12))
                 {
@@ -308,13 +322,16 @@ public class GameManager : MonoBehaviour
                     return;
                 }
 
+                // Matches existing hover: +4 Food.
                 resources.AddFood(4);
 
                 pendingActionDescription =
-                    "Purchased 4 food for $12.";
-
-                Debug.Log("Purchased 4 food.");
+                    "Purchased 4 Food for $12.";
                 break;
+
+            // ----------------------------------
+            // BUY FUEL
+            // ----------------------------------
 
             case 2:
                 if (!resources.SpendMoney(10))
@@ -324,13 +341,16 @@ public class GameManager : MonoBehaviour
                     return;
                 }
 
+                // Matches existing hover: +2 Fuel.
                 resources.AddFuel(2);
 
                 pendingActionDescription =
-                    "Purchased 2 fuel for $10.";
-
-                Debug.Log("Purchased 2 fuel.");
+                    "Purchased 2 Fuel for $10.";
                 break;
+
+            // ----------------------------------
+            // BUY MEDICINE
+            // ----------------------------------
 
             case 3:
                 if (!resources.SpendMoney(15))
@@ -343,80 +363,113 @@ public class GameManager : MonoBehaviour
                 resources.AddMedicine(2);
 
                 pendingActionDescription =
-                    "Purchased 2 medicine for $15.";
-
-                Debug.Log("Purchased 2 medicine.");
+                    "Purchased 2 Medicine for $15.";
                 break;
 
+            // ----------------------------------
+            // WORK
+            // ----------------------------------
+
             case 4:
+                // Matches existing hover:
+                // -5 Health, +$18.
                 resources.AddMoney(18);
                 resources.ChangeHealth(-5);
 
                 pendingActionDescription =
-                    "Worked a long shift and earned $18.";
-
-                Debug.Log("Worked and earned $18.");
+                    "Worked: +$18, -5 Health.";
                 break;
 
+            // ----------------------------------
+            // REST
+            // ----------------------------------
+
             case 5:
+                // Matches existing hover: +12 Health.
                 resources.ChangeHealth(12);
 
                 pendingActionDescription =
-                    "Rested to recover your family's health.";
-
-                Debug.Log("Rested and recovered health.");
+                    "Rested: +12 Health.";
                 break;
+
+            // ----------------------------------
+            // SEEK ASSISTANCE
+            // ----------------------------------
 
             case 6:
                 if (Random.value < 0.5f)
                 {
+                    // Matches hover: chance of +3 Food.
                     resources.AddFood(3);
 
                     pendingActionDescription =
-                        "Neighbors shared 3 food with your family.";
-
-                    Debug.Log("Neighbors provided food.");
+                        "Assistance succeeded: +3 Food.";
                 }
                 else
                 {
                     pendingActionDescription =
                         "No community assistance was available.";
-
-                    Debug.Log("No assistance available.");
                 }
 
                 break;
 
+            // ----------------------------------
+            // MEDICINE / TREAT PATIENTS
+            // ----------------------------------
+
             case 7:
-                if (level != 2 ||
-                    !resources.UseMedicine(1))
+                if (!resources.UseMedicine(1))
                 {
                     ui.ShowFeedback(
-                        "Unable to treat patients. " +
-                        "Medicine may be unavailable.");
+                        "Not enough Medicine. " +
+                        "Treatment requires 1 Medicine.");
                     return;
                 }
 
-                resources.ChangeClinic(12);
+                if (level == 1)
+                {
+                    // Havana: treat the family.
+                    resources.ChangeHealth(20);
 
-                pendingActionDescription =
-                    "Treated patients at the community clinic.";
+                    pendingActionDescription =
+                        "Used 1 Medicine: +20 Health.";
+                }
+                else
+                {
+                    // Clinic: matches existing hover.
+                    resources.ChangeClinic(12);
 
-                Debug.Log("Patients treated.");
+                    pendingActionDescription =
+                        "Treated patients: " +
+                        "-1 Medicine, +12 Clinic.";
+                }
+
                 break;
 
             default:
                 return;
         }
 
-        // Apply daily resource consumption.
+        // ======================================
+        // DAILY CONSUMPTION
+        // ======================================
+
         resources.ApplyDailyCosts(level, day);
+
+        // From the updated ResourceManager.
+        pendingActionDescription +=
+            "\n" + resources.LastDailyReport;
 
         if (CheckGameOver())
             return;
 
-        // Determine whether an encounter occurs.
-        if (Random.value < EventChance)
+        // ======================================
+        // RANDOM ENCOUNTERS
+        // ======================================
+
+        // No random encounter on Day 1.
+        // 25% chance on Days 2 through 14.
+        if (day > 1 && Random.value < EventChance)
         {
             BeginEncounter();
         }
@@ -427,7 +480,7 @@ public class GameManager : MonoBehaviour
     }
 
     // ======================================
-    // RANDOM ENCOUNTERS
+    // RANDOM EVENTS
     // ======================================
 
     void BeginEncounter()
@@ -449,22 +502,31 @@ public class GameManager : MonoBehaviour
 
     void ResolveEncounter(int choice)
     {
+        if (choice < 1 || choice > 3)
+            return;
+
         string eventName =
             events.GetEventDescription().Split('\n')[0];
 
         string selectedChoice =
             events.GetChoiceText(choice);
 
-        events.ResolveEvent(choice, resources);
+        // Updated EventManager returns the
+        // actual consequence as a string.
+        string actualOutcome =
+            events.ResolveEvent(choice, resources);
 
         string feedback =
-            eventName + ": " + selectedChoice;
+            pendingActionDescription +
+            "\nEvent: " + eventName +
+            "\nChoice: " + selectedChoice +
+            "\nResult: " + actualOutcome;
 
         FinishDay(feedback);
     }
 
     // ======================================
-    // DAY / LEVEL PROGRESSION
+    // GAME OVER CONDITIONS
     // ======================================
 
     bool CheckGameOver()
@@ -473,7 +535,6 @@ public class GameManager : MonoBehaviour
         {
             GameOver(
                 "Your family's health reached zero.");
-
             return true;
         }
 
@@ -482,12 +543,15 @@ public class GameManager : MonoBehaviour
         {
             GameOver(
                 "The clinic could no longer operate.");
-
             return true;
         }
 
         return false;
     }
+
+    // ======================================
+    // END DAY
+    // ======================================
 
     void FinishDay(string feedbackDescription)
     {
@@ -495,62 +559,58 @@ public class GameManager : MonoBehaviour
             return;
 
         string dailyFeedback =
-            feedbackDescription + "\n" +
-            GetNetResourceChanges();
+            feedbackDescription +
+            "\n" + GetNetResourceChanges();
 
-        Debug.Log("End of Day " + day);
+        Debug.Log(
+            "End of Level " + level +
+            ", Day " + day);
 
         day++;
 
         if (day > DaysPerLevel)
         {
             if (level == 1)
-            {
                 StartLevelTwo();
-            }
             else
-            {
                 WinGame();
-            }
 
             return;
         }
 
         ShowDay();
 
-        // Display the previous day's results.
         ui.ShowFeedback(dailyFeedback);
     }
+
+    // ======================================
+    // LEVEL 2
+    // ======================================
 
     void StartLevelTwo()
     {
         level = 2;
         day = 1;
 
-        // Carry over resources and provide some
-        // additional supplies for the clinic.
-        resources.AddMoney(20);
+        // Resources carry over from Havana.
+        resources.AddMoney(25);
+        resources.AddFood(6);
+        resources.AddFuel(2);
         resources.AddMedicine(2);
-
-        Debug.Log(
-            "Level 2: Rural Community Clinic");
 
         ShowDay();
 
-
-
-        /*
         ui.ShowFeedback(
-            "Level 1 complete! You have reached " +
-            "the rural clinic. Your remaining resources " +
-            "have carried over.");
-        */
-
-        ui.LevelTwoIntroPanel();
+            "Level 1 complete!\n\n" +
+            "You have reached the rural clinic.\n" +
+            "Your existing resources carry over, " +
+            "and you have received extra supplies.\n\n" +
+            "Survive another 14 days while " +
+            "maintaining the clinic.");
     }
 
     // ======================================
-    // ENDGAME
+    // GAME OVER / VICTORY
     // ======================================
 
     void GameOver(string reason)
@@ -569,6 +629,6 @@ public class GameManager : MonoBehaviour
         ui.ShowVictory(resources);
 
         Debug.Log(
-            "Victory! Both levels completed.");
+            "Victory! Both 14-day levels completed.");
     }
 }

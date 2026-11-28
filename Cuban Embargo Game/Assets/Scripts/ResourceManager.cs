@@ -1,4 +1,5 @@
 
+using System.Collections.Generic;
 using UnityEngine;
 
 public class ResourceManager : MonoBehaviour
@@ -10,6 +11,9 @@ public class ResourceManager : MonoBehaviour
     public int Health { get; private set; }
     public int ClinicCondition { get; private set; }
 
+    // Explains automatic resource costs to the player.
+    public string LastDailyReport { get; private set; } = "";
+
     public void ResetResources()
     {
         Money = 75;
@@ -18,6 +22,8 @@ public class ResourceManager : MonoBehaviour
         Medicine = 3;
         Health = 85;
         ClinicCondition = 60;
+
+        LastDailyReport = "";
     }
 
     public bool SpendMoney(int amount)
@@ -80,37 +86,66 @@ public class ResourceManager : MonoBehaviour
 
     public void ApplyDailyCosts(int level, int day)
     {
-        // Daily family food consumption
-        int remainingFood = Food - 2;
+        List<string> changes = new List<string>();
 
-        if (remainingFood < 0)
+        // The family needs two Food every day.
+        int foodConsumed = Mathf.Min(Food, 2);
+        Food -= foodConsumed;
+
+        changes.Add(
+            "Family meals: -" + foodConsumed + " Food");
+
+        // Each missing Food causes -6 Health.
+        int missingFood = 2 - foodConsumed;
+
+        if (missingFood > 0)
         {
-            Food = 0;
-            ChangeHealth(-12);
+            int healthPenalty = 6 * missingFood;
 
-            Debug.Log("Food shortage! -12 Health");
+            ChangeHealth(-healthPenalty);
+
+            changes.Add(
+                "Food shortage: -" +
+                healthPenalty + " Health");
         }
-        else
-        {
-            Food = remainingFood;
-        }
 
-        // Fuel consumption
-        if (level == 2 || day % 2 == 0)
+        // Fuel is consumed every even-numbered day.
+        if (day % 2 == 0)
         {
-            if (!UseFuel(1))
+            if (UseFuel(1))
+            {
+                changes.Add(
+                    "Power/cooking: -1 Fuel");
+            }
+            else if (level == 1)
             {
                 ChangeHealth(-7);
 
-                Debug.Log("Fuel shortage! -7 Health");
+                changes.Add(
+                    "No fuel in Havana: -7 Health");
+            }
+            else
+            {
+                ChangeClinic(-8);
+
+                changes.Add(
+                    "Clinic without fuel: -8 Clinic");
             }
         }
 
-        // Clinic condition deteriorates each day
+        // The clinic experiences daily demand.
         if (level == 2)
         {
-            ChangeClinic(-5);
+            ChangeClinic(-6);
+
+            changes.Add(
+                "Daily patient demand: -6 Clinic");
         }
+
+        LastDailyReport =
+            "Daily needs: " +
+            string.Join(" | ", changes);
+
+        Debug.Log(LastDailyReport);
     }
 }
-

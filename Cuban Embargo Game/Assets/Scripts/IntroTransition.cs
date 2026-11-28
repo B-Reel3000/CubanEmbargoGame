@@ -19,21 +19,28 @@ public class IntroTransition : MonoBehaviour
     [SerializeField, TextArea(5, 12)]
     private string introMessage =
         "CUBA - PRESENT DAY\n\n" +
+
         "Since 1962, the United States has maintained " +
         "broad trade restrictions on Cuba. These " +
         "restrictions, alongside domestic economic " +
         "challenges and fuel shortages, have placed " +
         "pressure on everyday life.\n\n" +
+
         "You are responsible for a family living " +
         "in Havana. Manage food, fuel, medicine, " +
         "money, and health while navigating " +
         "shortages and difficult decisions.\n\n" +
-        "YOUR OBJECTIVE: SURVIVE SEVEN DAYS.";
+
+        "YOUR OBJECTIVE:\n" +
+        "Survive fourteen days in Havana, " +
+        "then help keep a rural clinic operational " +
+        "for another fourteen days.";
 
     private bool isPlaying;
 
-    
-    
+    // ======================================
+    // INITIALIZATION
+    // ======================================
 
     void Awake()
     {
@@ -41,9 +48,14 @@ public class IntroTransition : MonoBehaviour
         {
             introBackground.alpha = 0f;
             introBackground.blocksRaycasts = false;
+
             introBackground.gameObject.SetActive(false);
         }
     }
+
+    // ======================================
+    // PLAY INTRODUCTION
+    // ======================================
 
     public void PlayIntro(Action startGameplay)
     {
@@ -57,19 +69,28 @@ public class IntroTransition : MonoBehaviour
             Debug.LogError(
                 "IntroTransition has missing UI references!");
 
+            // Allow the game to start even
+            // if the introduction is misconfigured.
             startGameplay?.Invoke();
+
             return;
         }
 
-        StartCoroutine(IntroSequence(startGameplay));
+        StartCoroutine(
+            IntroSequence(startGameplay));
     }
+
+    // ======================================
+    // INTRODUCTION SEQUENCE
+    // ======================================
 
     IEnumerator IntroSequence(Action startGameplay)
     {
         isPlaying = true;
 
-        // Activate the introduction overlay.
+        // Activate introduction overlay.
         introBackground.gameObject.SetActive(true);
+
         introBackground.transform.SetAsLastSibling();
 
         introBackground.alpha = 0f;
@@ -77,37 +98,73 @@ public class IntroTransition : MonoBehaviour
 
         introBackground.blocksRaycasts = true;
 
+        // Set introduction message.
         introText.text = introMessage;
 
-        // Step 1: Fade menu to black.
-        yield return FadeGroup(
-            introBackground, 0f, 1f);
+        // ==================================
+        // STEP 1: FADE MENU TO BLACK
+        // ==================================
 
-        // Step 2: Fade introduction text in.
         yield return FadeGroup(
-            introTextGroup, 0f, 1f);
+            introBackground,
+            0f,
+            1f);
 
-        // Step 3: Keep the text visible.
+        // ==================================
+        // STEP 2: FADE TEXT IN
+        // ==================================
+
+        yield return FadeGroup(
+            introTextGroup,
+            0f,
+            1f);
+
+        // ==================================
+        // STEP 3: DISPLAY INTRODUCTION
+        // ==================================
+
         yield return new WaitForSecondsRealtime(
             readingDuration);
 
-        // Step 4: Fade introduction text out.
-        yield return FadeGroup(
-            introTextGroup, 1f, 0f);
+        // ==================================
+        // STEP 4: FADE TEXT OUT
+        // ==================================
 
-        // Start gameplay while the screen is black.
+        yield return FadeGroup(
+            introTextGroup,
+            1f,
+            0f);
+
+        // ==================================
+        // STEP 5: START GAMEPLAY
+        // ==================================
+
+        // Start gameplay while screen is black.
         startGameplay?.Invoke();
 
-        // Step 5: Reveal the gameplay screen.
-        yield return FadeGroup(
-            introBackground, 1f, 0f);
+        // ==================================
+        // STEP 6: REVEAL GAMEPLAY
+        // ==================================
 
-        // Clean up the overlay.
+        yield return FadeGroup(
+            introBackground,
+            1f,
+            0f);
+
+        // ==================================
+        // CLEAN UP
+        // ==================================
+
         introBackground.blocksRaycasts = false;
+
         introBackground.gameObject.SetActive(false);
 
         isPlaying = false;
     }
+
+    // ======================================
+    // FADE HELPER
+    // ======================================
 
     IEnumerator FadeGroup(
         CanvasGroup group,
@@ -115,7 +172,9 @@ public class IntroTransition : MonoBehaviour
         float endAlpha)
     {
         float elapsed = 0f;
-        float duration = Mathf.Max(0.01f, fadeDuration);
+
+        float duration =
+            Mathf.Max(0.01f, fadeDuration);
 
         group.alpha = startAlpha;
 
@@ -123,8 +182,8 @@ public class IntroTransition : MonoBehaviour
         {
             elapsed += Time.unscaledDeltaTime;
 
-            float progress = Mathf.Clamp01(
-                elapsed / duration);
+            float progress =
+                Mathf.Clamp01(elapsed / duration);
 
             group.alpha = Mathf.Lerp(
                 startAlpha,
