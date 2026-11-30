@@ -12,6 +12,7 @@ public class GameManager : MonoBehaviour
         Credits,
         Playing,
         EventChoice,
+        Transitioning,
         GameOver,
         Victory
     }
@@ -24,14 +25,16 @@ public class GameManager : MonoBehaviour
     [Header("Introduction")]
     [SerializeField] private IntroTransition introTransition;
 
+    [Header("Level Environments (Optional)")]
+    [SerializeField] private GameObject havanaEnvironment;
+    [SerializeField] private GameObject ruralClinicEnvironment;
+
     private GameState state = GameState.Menu;
 
     private int level;
     private int day;
 
     private const int DaysPerLevel = 14;
-
-    // Reduced from 45% to 25%.
     private const float EventChance = 0.25f;
 
     private string pendingActionDescription;
@@ -188,10 +191,12 @@ public class GameManager : MonoBehaviour
         {
             ResolveEncounter(choice);
         }
+
+        // No input is accepted during Transitioning.
     }
 
     // ======================================
-    // START GAME
+    // GAME START
     // ======================================
 
     void StartNewGame()
@@ -204,6 +209,8 @@ public class GameManager : MonoBehaviour
         resources.ResetResources();
 
         pendingActionDescription = "";
+
+        SetLevelEnvironment(1);
 
         ShowDay();
     }
@@ -218,6 +225,24 @@ public class GameManager : MonoBehaviour
             "Level " + level +
             " - Day " + day +
             " / " + DaysPerLevel);
+    }
+
+    // ======================================
+    // OPTIONAL ENVIRONMENT SWITCHING
+    // ======================================
+
+    void SetLevelEnvironment(int targetLevel)
+    {
+        // Only switch environment GameObjects if
+        // BOTH references have been assigned.
+        // Otherwise, leave the scene unchanged.
+
+        if (havanaEnvironment == null ||
+            ruralClinicEnvironment == null)
+            return;
+
+        havanaEnvironment.SetActive(targetLevel == 1);
+        ruralClinicEnvironment.SetActive(targetLevel == 2);
     }
 
     // ======================================
@@ -310,10 +335,7 @@ public class GameManager : MonoBehaviour
 
         switch (action)
         {
-            // ----------------------------------
             // BUY FOOD
-            // ----------------------------------
-
             case 1:
                 if (!resources.SpendMoney(12))
                 {
@@ -322,17 +344,13 @@ public class GameManager : MonoBehaviour
                     return;
                 }
 
-                // Matches existing hover: +4 Food.
                 resources.AddFood(4);
 
                 pendingActionDescription =
                     "Purchased 4 Food for $12.";
                 break;
 
-            // ----------------------------------
             // BUY FUEL
-            // ----------------------------------
-
             case 2:
                 if (!resources.SpendMoney(10))
                 {
@@ -341,17 +359,13 @@ public class GameManager : MonoBehaviour
                     return;
                 }
 
-                // Matches existing hover: +2 Fuel.
                 resources.AddFuel(2);
 
                 pendingActionDescription =
                     "Purchased 2 Fuel for $10.";
                 break;
 
-            // ----------------------------------
             // BUY MEDICINE
-            // ----------------------------------
-
             case 3:
                 if (!resources.SpendMoney(15))
                 {
@@ -366,13 +380,8 @@ public class GameManager : MonoBehaviour
                     "Purchased 2 Medicine for $15.";
                 break;
 
-            // ----------------------------------
             // WORK
-            // ----------------------------------
-
             case 4:
-                // Matches existing hover:
-                // -5 Health, +$18.
                 resources.AddMoney(18);
                 resources.ChangeHealth(-5);
 
@@ -380,26 +389,18 @@ public class GameManager : MonoBehaviour
                     "Worked: +$18, -5 Health.";
                 break;
 
-            // ----------------------------------
             // REST
-            // ----------------------------------
-
             case 5:
-                // Matches existing hover: +12 Health.
                 resources.ChangeHealth(12);
 
                 pendingActionDescription =
                     "Rested: +12 Health.";
                 break;
 
-            // ----------------------------------
             // SEEK ASSISTANCE
-            // ----------------------------------
-
             case 6:
                 if (Random.value < 0.5f)
                 {
-                    // Matches hover: chance of +3 Food.
                     resources.AddFood(3);
 
                     pendingActionDescription =
@@ -410,13 +411,9 @@ public class GameManager : MonoBehaviour
                     pendingActionDescription =
                         "No community assistance was available.";
                 }
-
                 break;
 
-            // ----------------------------------
-            // MEDICINE / TREAT PATIENTS
-            // ----------------------------------
-
+            // USE MEDICINE / TREAT PATIENTS
             case 7:
                 if (!resources.UseMedicine(1))
                 {
@@ -428,7 +425,6 @@ public class GameManager : MonoBehaviour
 
                 if (level == 1)
                 {
-                    // Havana: treat the family.
                     resources.ChangeHealth(20);
 
                     pendingActionDescription =
@@ -436,39 +432,29 @@ public class GameManager : MonoBehaviour
                 }
                 else
                 {
-                    // Clinic: matches existing hover.
                     resources.ChangeClinic(12);
 
                     pendingActionDescription =
                         "Treated patients: " +
                         "-1 Medicine, +12 Clinic.";
                 }
-
                 break;
 
             default:
                 return;
         }
 
-        // ======================================
-        // DAILY CONSUMPTION
-        // ======================================
-
+        // Apply the predictable daily resource costs.
         resources.ApplyDailyCosts(level, day);
 
-        // From the updated ResourceManager.
         pendingActionDescription +=
             "\n" + resources.LastDailyReport;
 
         if (CheckGameOver())
             return;
 
-        // ======================================
-        // RANDOM ENCOUNTERS
-        // ======================================
-
-        // No random encounter on Day 1.
-        // 25% chance on Days 2 through 14.
+        // No random events on Day 1.
+        // 25% chance on Days 2-14.
         if (day > 1 && Random.value < EventChance)
         {
             BeginEncounter();
@@ -511,8 +497,6 @@ public class GameManager : MonoBehaviour
         string selectedChoice =
             events.GetChoiceText(choice);
 
-        // Updated EventManager returns the
-        // actual consequence as a string.
         string actualOutcome =
             events.ResolveEvent(choice, resources);
 
@@ -571,9 +555,13 @@ public class GameManager : MonoBehaviour
         if (day > DaysPerLevel)
         {
             if (level == 1)
+            {
                 StartLevelTwo();
+            }
             else
+            {
                 WinGame();
+            }
 
             return;
         }
@@ -584,29 +572,70 @@ public class GameManager : MonoBehaviour
     }
 
     // ======================================
-    // LEVEL 2
+    // LEVEL 2 TRANSITION
     // ======================================
 
     void StartLevelTwo()
     {
+        // NEW:
+        // Lock gameplay while the transition runs.
+        state = GameState.Transitioning;
+
+        Debug.Log(
+            "Havana completed. Starting Level 2 transition.");
+
+        // NEW:
+        // The UI fades to black, switches the
+        // level, then fades back into gameplay.
+        ui.PlayLevelTwoTransition(
+            SwitchToLevelTwo,
+            FinishLevelTwoTransition);
+    }
+
+    // Called when the screen is completely black.
+    void SwitchToLevelTwo()
+    {
         level = 2;
         day = 1;
 
-        // Resources carry over from Havana.
+        // Carry over the Havana resources.
         resources.AddMoney(25);
         resources.AddFood(6);
         resources.AddFuel(2);
         resources.AddMedicine(2);
 
-        ShowDay();
+        // Optional separate 3D environment.
+        SetLevelEnvironment(2);
+
+        // Prepare the Level 2 HUD while hidden
+        // behind the transition overlay.
+        ui.ShowDay(resources, level, day);
+
+        // ShowDay normally enables gameplay.
+        // Keep gameplay locked until fade finishes.
+        state = GameState.Transitioning;
+
+        Debug.Log(
+            "Level 2 initialized: Rural Clinic.");
+    }
+
+    // Called after the fade has fully completed.
+    void FinishLevelTwoTransition()
+    {
+        state = GameState.Playing;
+
+        Time.timeScale = 1f;
 
         ui.ShowFeedback(
             "Level 1 complete!\n\n" +
-            "You have reached the rural clinic.\n" +
+            "You have reached the rural clinic.\n\n" +
             "Your existing resources carry over, " +
             "and you have received extra supplies.\n\n" +
             "Survive another 14 days while " +
             "maintaining the clinic.");
+
+        Debug.Log(
+            "Level 2 transition complete.");
     }
 
     // ======================================

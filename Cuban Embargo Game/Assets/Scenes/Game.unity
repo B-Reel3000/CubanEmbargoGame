@@ -3471,7 +3471,7 @@ RectTransform:
   m_GameObject: {fileID: 340959924}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 0.8832403, y: 0.5171063, z: 1}
+  m_LocalScale: {x: 0.4959924, y: 0.2903862, z: 0.56156}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1476872407}
@@ -3479,7 +3479,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: -28}
+  m_AnchoredPosition: {x: 0, y: -145}
   m_SizeDelta: {x: 1200, y: 1080}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &340959926
@@ -5768,7 +5768,7 @@ AudioSource:
   m_PlayOnAwake: 1
   m_Volume: 0.4
   m_Pitch: 1
-  Loop: 0
+  Loop: 1
   Mute: 0
   Spatialize: 0
   SpatializePostEffects: 0
@@ -6596,14 +6596,14 @@ RectTransform:
   m_GameObject: {fileID: 872081956}
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 0.88686, y: 0.88686, z: 0.88686}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 850202702}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 750.8, y: -378.2}
+  m_AnchoredPosition: {x: 32, y: -236}
   m_SizeDelta: {x: 439.4596, y: 223.2113}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!95 &872081958
@@ -11231,14 +11231,14 @@ RectTransform:
   m_GameObject: {fileID: 1432588787}
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 1.6, y: 0.73, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 850202702}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 680.04, y: 350.2}
+  m_AnchoredPosition: {x: 26, y: 216}
   m_SizeDelta: {x: 559.9128, y: 214.0737}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!95 &1432588789
@@ -11537,13 +11537,13 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 35
-  m_fontSizeBase: 35
+  m_fontSize: 25
+  m_fontSizeBase: 25
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
   m_fontSizeMax: 72
-  m_fontStyle: 0
+  m_fontStyle: 1
   m_HorizontalAlignment: 1
   m_VerticalAlignment: 256
   m_textAlignment: 65535
@@ -11576,7 +11576,7 @@ MonoBehaviour:
   m_VertexBufferAutoSizeReduction: 0
   m_useMaxVisibleDescender: 1
   m_pageToDisplay: 1
-  m_margin: {x: -540.0836, y: -99.81277, z: -436.0626, w: -86.51945}
+  m_margin: {x: -540.0836, y: -99.81277, z: -445.45386, w: -109.48611}
   m_isUsingLegacyAnimationComponent: 0
   m_isVolumetricText: 0
   m_hasFontAssetChanged: 0
@@ -13202,6 +13202,7 @@ MonoBehaviour:
   choice1Button: {fileID: 103322834}
   choice2Button: {fileID: 1039228899}
   choice3Button: {fileID: 2030053654}
+  levelFadeDuration: 1
   menuPanel: {fileID: 543964923}
   topHUDBackground: {fileID: 38482541}
   topHUDFrame: {fileID: 28483569}
@@ -13241,6 +13242,8 @@ MonoBehaviour:
   events: {fileID: 1649476612}
   ui: {fileID: 1649476609}
   introTransition: {fileID: 1649476613}
+  havanaEnvironment: {fileID: 0}
+  ruralClinicEnvironment: {fileID: 0}
 --- !u!114 &1649476612
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -14815,7 +14818,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -260, y: -13.828398}
+  m_AnchoredPosition: {x: 24, y: -13.828398}
   m_SizeDelta: {x: 1400, y: 595.3477}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1983289700

@@ -2,6 +2,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
+using System;
 using System.Collections;
 
 public class UIManager : MonoBehaviour
@@ -38,11 +39,21 @@ public class UIManager : MonoBehaviour
     [SerializeField] private Button choice2Button;
     [SerializeField] private Button choice3Button;
 
+    [Header("Level 2 Transition")]
+    [SerializeField] private float levelFadeDuration = 1f;
+
     [Header("Screen Backgrounds")]
     [SerializeField] private GameObject menuPanel;
-    [SerializeField] private Image topHUDBackground, topHUDFrame;
-    [SerializeField] private Image bottomActionBackground, bottomHUDFrame;
-    [SerializeField] private GameObject playButton, helpButton, creditButton, quitButton;
+    [SerializeField] private Image topHUDBackground;
+    [SerializeField] private Image topHUDFrame;
+    [SerializeField] private Image bottomActionBackground;
+    [SerializeField] private Image bottomHUDFrame;
+
+    [Header("Menu Buttons")]
+    [SerializeField] private GameObject playButton;
+    [SerializeField] private GameObject helpButton;
+    [SerializeField] private GameObject creditButton;
+    [SerializeField] private GameObject quitButton;
 
     [Header("Player Feedback")]
     [SerializeField] private GameObject feedbackPanel;
@@ -52,7 +63,9 @@ public class UIManager : MonoBehaviour
 
     private Button[] actionButtons;
     private GameObject[] menuButtons;
+
     private GameManager gameManager;
+    private bool levelTwoTransitionRunning;
 
     // ======================================
     // INITIALIZATION
@@ -73,7 +86,6 @@ public class UIManager : MonoBehaviour
             treatPatientsButton
         };
 
-        // Teammate's separate menu buttons.
         menuButtons = new GameObject[]
         {
             playButton,
@@ -102,8 +114,36 @@ public class UIManager : MonoBehaviour
         choice3Button.onClick.AddListener(
             () => gameManager.OnChoiceButton(3));
 
+        SetEventTooltipsEnabled(false);
+
+        EnsureFadePanelIndependent();
+
+        if (blockerPanel != null)
+            blockerPanel.SetActive(false);
+
+        if (fadePanel != null)
+        {
+            Image fadeImage =
+                fadePanel.GetComponent<Image>();
+
+            if (fadeImage != null)
+            {
+                fadeImage.color = Color.clear;
+
+                // FIX: The fade never needs
+                // to intercept mouse input.
+                fadeImage.raycastTarget = false;
+            }
+
+            fadePanel.SetActive(false);
+        }
+
         return true;
     }
+
+    // ======================================
+    // REFERENCE VALIDATION
+    // ======================================
 
     bool ValidateReferences()
     {
@@ -148,7 +188,33 @@ public class UIManager : MonoBehaviour
     }
 
     // ======================================
-    // UI HELPERS
+    // EVENT TOOLTIP CONTROL
+    // ======================================
+
+    void SetEventTooltipsEnabled(bool enabled)
+    {
+        Button[] buttons =
+        {
+            choice1Button,
+            choice2Button,
+            choice3Button
+        };
+
+        foreach (Button button in buttons)
+        {
+            if (button == null)
+                continue;
+
+            EventChoiceTooltip tooltip =
+                button.GetComponent<EventChoiceTooltip>();
+
+            if (tooltip != null)
+                tooltip.enabled = enabled;
+        }
+    }
+
+    // ======================================
+    // GENERAL UI HELPERS
     // ======================================
 
     void SetGameplayAppearance(bool gameplay)
@@ -156,10 +222,14 @@ public class UIManager : MonoBehaviour
         menuPanel.SetActive(!gameplay);
 
         topHUDBackground.enabled = gameplay;
-        topHUDFrame.enabled = gameplay;
+
+        if (topHUDFrame != null)
+            topHUDFrame.enabled = gameplay;
 
         bottomActionBackground.enabled = gameplay;
-        bottomHUDFrame.enabled = gameplay;
+
+        if (bottomHUDFrame != null)
+            bottomHUDFrame.enabled = gameplay;
     }
 
     void SetButton(
@@ -197,12 +267,12 @@ public class UIManager : MonoBehaviour
         clinicText.transform.parent.gameObject.SetActive(false);
     }
 
-    // Preserves teammate's menu button system.
     public void ToggleMenuButtons(bool state)
     {
         foreach (GameObject button in menuButtons)
         {
-            button.SetActive(state);
+            if (button != null)
+                button.SetActive(state);
         }
     }
 
@@ -245,7 +315,6 @@ public class UIManager : MonoBehaviour
             ? "Level 1: Havana"
             : "Level 2: Rural Clinic";
 
-        // UPDATED: Both levels now last 14 days.
         dayText.text =
             "Day " + day + " / " + DaysPerLevel;
 
@@ -269,16 +338,20 @@ public class UIManager : MonoBehaviour
     }
 
     // ======================================
-    // MENU
+    // MAIN MENU
     // ======================================
 
     public void ShowMenu()
     {
+        SetEventTooltipsEnabled(false);
+
         SetGameplayAppearance(false);
         HideFeedback();
 
         eventPanel.SetActive(false);
-        popupPanel.SetActive(false);
+
+        if (popupPanel != null)
+            popupPanel.SetActive(false);
 
         HideResources();
         HideActionButtons();
@@ -286,10 +359,7 @@ public class UIManager : MonoBehaviour
         levelText.text = "";
         dayText.text = "";
 
-        foreach (GameObject button in menuButtons)
-        {
-            button.SetActive(true);
-        }
+        ToggleMenuButtons(true);
     }
 
     // ======================================
@@ -298,35 +368,38 @@ public class UIManager : MonoBehaviour
 
     public void ShowHelp()
     {
+        SetEventTooltipsEnabled(false);
+
         SetGameplayAppearance(false);
         HideFeedback();
         HideActionButtons();
         HideResources();
+
+        eventPanel.SetActive(false);
 
         levelText.text = "";
         dayText.text = "";
 
         popupPanel.SetActive(true);
 
-        // UPDATED: Instructions reflect the new
-        // 14-day levels and resource mechanics.
         menuPopupText.text =
             "HOW TO PLAY\n\n" +
             "Survive 14 days in each of two levels.\n\n" +
-            "Manage money, food, fuel, medicine and health.\n\n" +
+            "Manage money, food, fuel, medicine " +
+            "and health.\n\n" +
             "Choose one action per day.\n\n" +
-            "Your family consumes 2 Food every day.\n" +
-            "Fuel is used every other day.\n\n" +
-            "Use Medicine to heal your family in Havana.\n\n" +
-            "Random encounters require difficult decisions.\n\n" +
-            "In Level 2, maintain the community clinic " +
-            "by treating patients with Medicine.\n\n" +
-            "Keep Health and Clinic condition above zero.";
+            "Your family consumes 2 Food daily.\n" +
+            "Fuel is consumed every other day.\n\n" +
+            "Use Medicine to heal your family " +
+            "in Havana.\n\n" +
+            "Random encounters require " +
+            "difficult decisions.\n\n" +
+            "In Level 2, treat patients and " +
+            "maintain the rural clinic.\n\n" +
+            "Keep Health and Clinic condition " +
+            "above zero.";
 
-        foreach (GameObject button in menuButtons)
-        {
-            button.SetActive(false);
-        }
+        ToggleMenuButtons(false);
     }
 
     // ======================================
@@ -335,10 +408,14 @@ public class UIManager : MonoBehaviour
 
     public void ShowCredits()
     {
+        SetEventTooltipsEnabled(false);
+
         SetGameplayAppearance(false);
         HideFeedback();
         HideActionButtons();
         HideResources();
+
+        eventPanel.SetActive(false);
 
         levelText.text = "";
         dayText.text = "";
@@ -355,10 +432,7 @@ public class UIManager : MonoBehaviour
             "Tyler A Prince\n\n" +
             "Educational Resource Management Game";
 
-        foreach (GameObject button in menuButtons)
-        {
-            button.SetActive(false);
-        }
+        ToggleMenuButtons(false);
     }
 
     // ======================================
@@ -370,13 +444,16 @@ public class UIManager : MonoBehaviour
         int level,
         int day)
     {
+        SetEventTooltipsEnabled(false);
+
         SetGameplayAppearance(true);
         HideFeedback();
 
         eventPanel.SetActive(false);
-        popupPanel.SetActive(false);
 
-        // Menu controls stay separate.
+        if (popupPanel != null)
+            popupPanel.SetActive(false);
+
         ToggleMenuButtons(false);
 
         UpdateResources(resources, level, day);
@@ -399,21 +476,18 @@ public class UIManager : MonoBehaviour
         SetButton(
             actionButtons[3],
             true,
-            "Work\n");
+            "Work");
 
         SetButton(
             actionButtons[4],
             true,
-            "Rest\n");
+            "Rest");
 
         SetButton(
             actionButtons[5],
             true,
-            "Seek Assistance\n");
+            "Seek Assistance");
 
-        // UPDATED:
-        // Level 1: Use Medicine for family Health.
-        // Level 2: Treat Patients for Clinic condition.
         SetButton(
             actionButtons[6],
             true,
@@ -426,41 +500,250 @@ public class UIManager : MonoBehaviour
     // LEVEL 2 TRANSITION
     // ======================================
 
-    // Preserved from teammate's UIManager.
+    // Kept for compatibility with existing
+    // Inspector references.
     public void LevelTwoIntroPanel()
     {
-        Time.timeScale = 0f;
-
-        StartCoroutine(LevelTwoTransition());
+        PlayLevelTwoTransition(null, null);
     }
 
-    IEnumerator LevelTwoTransition()
+    public void PlayLevelTwoTransition(
+        Action onBlackout,
+        Action onComplete)
     {
-        fadePanel.GetComponent<Image>().raycastTarget = true;
+        if (levelTwoTransitionRunning)
+            return;
 
-        for (int i = 0; i < 51; i++)
+        if (fadePanel == null ||
+            fadePanel.GetComponent<Image>() == null)
         {
-            fadePanel.GetComponent<Image>().color =
-                new Color(0, 0, 0, i * 0.02f);
+            Debug.LogWarning(
+                "Fade Panel missing. " +
+                "Skipping Level 2 animation.");
 
-            yield return new WaitForSecondsRealtime(0.02f);
+            onBlackout?.Invoke();
+            onComplete?.Invoke();
+
+            return;
         }
+
+        EnsureFadePanelIndependent();
+
+        StartCoroutine(
+            LevelTwoTransition(
+                onBlackout,
+                onComplete));
+    }
+
+    // ======================================
+    // FADE PANEL HIERARCHY SAFETY
+    // ======================================
+
+    void EnsureFadePanelIndependent()
+    {
+        if (fadePanel == null ||
+            blockerPanel == null)
+            return;
+
+        if (fadePanel.transform.IsChildOf(
+            blockerPanel.transform))
+        {
+            Transform newParent =
+                blockerPanel.transform.parent;
+
+            fadePanel.transform.SetParent(
+                newParent,
+                true);
+
+            Debug.Log(
+                "Moved Fade Panel outside " +
+                "Blocker Panel.");
+        }
+    }
+
+    // ======================================
+    // FIX CLINIC PANEL CLICK INPUT
+    // ======================================
+
+    void PrepareClinicPanelInput()
+    {
+        if (blockerPanel == null)
+            return;
+
+        // Decorative graphics can accidentally
+        // block clicks on the Continue button.
+        //
+        // Disable raycasts on decorative graphics
+        // while preserving Button graphics.
+
+        Graphic[] graphics =
+            blockerPanel.GetComponentsInChildren<Graphic>(
+                true);
+
+        foreach (Graphic graphic in graphics)
+        {
+            // Keep the root panel background
+            // available to block clicks outside
+            // the introduction.
+            if (graphic.gameObject == blockerPanel)
+                continue;
+
+            graphic.raycastTarget = false;
+        }
+
+        // Re-enable the actual button graphics.
+        Button[] buttons =
+            blockerPanel.GetComponentsInChildren<Button>(
+                true);
+
+        foreach (Button button in buttons)
+        {
+            if (button.targetGraphic != null)
+            {
+                button.targetGraphic.raycastTarget = true;
+            }
+        }
+
+        Debug.Log(
+            "Clinic introduction buttons prepared.");
+    }
+
+    // ======================================
+    // LEVEL 2 TRANSITION COROUTINE
+    // ======================================
+
+    IEnumerator LevelTwoTransition(
+        Action onBlackout,
+        Action onComplete)
+    {
+        levelTwoTransitionRunning = true;
+
+        Image fadeImage =
+            fadePanel.GetComponent<Image>();
+
+        Time.timeScale = 0f;
+
+        if (blockerPanel != null)
+            blockerPanel.SetActive(false);
+
+        fadePanel.SetActive(true);
+        fadePanel.transform.SetAsLastSibling();
+
+        // FIX:
+        // The fade is visual only.
+        // GameManager already blocks gameplay
+        // inputs during the transition.
+        fadeImage.raycastTarget = false;
+
+        fadeImage.color =
+            new Color(0f, 0f, 0f, 0f);
+
+        // STEP 1:
+        // Fade Havana to black.
+        yield return FadeLevelImage(
+            fadeImage, 0f, 1f);
+
+        // STEP 2:
+        // Switch the game to Level 2.
+        onBlackout?.Invoke();
+
+        // STEP 3:
+        // Show the Clinic introduction.
+        if (blockerPanel != null)
+        {
+            blockerPanel.SetActive(true);
+
+            // Keep the introduction above
+            // the fade visually.
+            blockerPanel.transform.SetAsLastSibling();
+
+            // FIX:
+            // Stop decorative images/text
+            // from stealing button clicks.
+            PrepareClinicPanelInput();
+
+            Debug.Log(
+                "Clinic introduction displayed. " +
+                "Waiting for Continue.");
+
+            // The existing Continue button
+            // deactivates Blocker Panel.
+            while (blockerPanel.activeSelf)
+            {
+                yield return null;
+            }
+
+            Debug.Log(
+                "Clinic Continue button pressed.");
+        }
+        else
+        {
+            Debug.LogWarning(
+                "No Blocker Panel assigned.");
+        }
+
+        // STEP 4:
+        // Place the fade above the gameplay.
+        fadePanel.transform.SetAsLastSibling();
+
+        // STEP 5:
+        // Reveal Level 2.
+        yield return FadeLevelImage(
+            fadeImage, 1f, 0f);
+
+        // STEP 6:
+        // Restore gameplay.
+        fadeImage.raycastTarget = false;
+        fadePanel.SetActive(false);
 
         Time.timeScale = 1f;
 
-        blockerPanel.SetActive(true);
+        levelTwoTransitionRunning = false;
 
-        yield return new WaitForSecondsRealtime(1f);
+        onComplete?.Invoke();
 
-        for (int i = 51; i > 0; i--)
+        Debug.Log(
+            "Level 2 transition complete.");
+    }
+
+    // ======================================
+    // FADE HELPER
+    // ======================================
+
+    IEnumerator FadeLevelImage(
+        Image image,
+        float startAlpha,
+        float endAlpha)
+    {
+        float elapsed = 0f;
+
+        float duration =
+            Mathf.Max(0.01f, levelFadeDuration);
+
+        image.color =
+            new Color(0f, 0f, 0f, startAlpha);
+
+        while (elapsed < duration)
         {
-            fadePanel.GetComponent<Image>().color =
-                new Color(0, 0, 0, i * 0.02f);
+            elapsed += Time.unscaledDeltaTime;
 
-            yield return new WaitForSecondsRealtime(0.02f);
+            float progress =
+                Mathf.Clamp01(elapsed / duration);
+
+            image.color = new Color(
+                0f,
+                0f,
+                0f,
+                Mathf.Lerp(
+                    startAlpha,
+                    endAlpha,
+                    progress));
+
+            yield return null;
         }
 
-        fadePanel.GetComponent<Image>().raycastTarget = false;
+        image.color =
+            new Color(0f, 0f, 0f, endAlpha);
     }
 
     // ======================================
@@ -476,6 +759,8 @@ public class UIManager : MonoBehaviour
         SetGameplayAppearance(true);
         HideFeedback();
         HideActionButtons();
+
+        ToggleMenuButtons(false);
 
         UpdateResources(resources, level, day);
 
@@ -498,6 +783,8 @@ public class UIManager : MonoBehaviour
             choice3Button,
             true,
             events.GetChoiceText(3));
+
+        SetEventTooltipsEnabled(true);
     }
 
     // ======================================
@@ -509,10 +796,14 @@ public class UIManager : MonoBehaviour
         int level,
         int day)
     {
+        SetEventTooltipsEnabled(false);
+
         SetGameplayAppearance(false);
         HideFeedback();
         HideActionButtons();
         HideResources();
+
+        ToggleMenuButtons(false);
 
         levelText.text = "";
         dayText.text = "";
@@ -549,10 +840,14 @@ public class UIManager : MonoBehaviour
     public void ShowVictory(
         ResourceManager resources)
     {
+        SetEventTooltipsEnabled(false);
+
         SetGameplayAppearance(false);
         HideFeedback();
         HideActionButtons();
         HideResources();
+
+        ToggleMenuButtons(false);
 
         levelText.text = "";
         dayText.text = "";
