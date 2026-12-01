@@ -529,10 +529,7 @@ public class UIManager : MonoBehaviour
 
         EnsureFadePanelIndependent();
 
-        StartCoroutine(
-            LevelTwoTransition(
-                onBlackout,
-                onComplete));
+        StartCoroutine(LevelTwoTransition());
     }
 
     // ======================================
@@ -612,138 +609,27 @@ public class UIManager : MonoBehaviour
     // LEVEL 2 TRANSITION COROUTINE
     // ======================================
 
-    IEnumerator LevelTwoTransition(
-        Action onBlackout,
-        Action onComplete)
+    IEnumerator LevelTwoTransition()
     {
-        levelTwoTransitionRunning = true;
-
-        Image fadeImage =
-            fadePanel.GetComponent<Image>();
-
         Time.timeScale = 0f;
-
-        if (blockerPanel != null)
-            blockerPanel.SetActive(false);
-
         fadePanel.SetActive(true);
-        fadePanel.transform.SetAsLastSibling();
-
-        // FIX:
-        // The fade is visual only.
-        // GameManager already blocks gameplay
-        // inputs during the transition.
-        fadeImage.raycastTarget = false;
-
-        fadeImage.color =
-            new Color(0f, 0f, 0f, 0f);
-
-        // STEP 1:
-        // Fade Havana to black.
-        yield return FadeLevelImage(
-            fadeImage, 0f, 1f);
-
-        // STEP 2:
-        // Switch the game to Level 2.
-        onBlackout?.Invoke();
-
-        // STEP 3:
-        // Show the Clinic introduction.
-        if (blockerPanel != null)
+        fadePanel.GetComponent<Image>().raycastTarget = true;
+        for (int i = 0; i < 51; i++)
         {
-            blockerPanel.SetActive(true);
-
-            // Keep the introduction above
-            // the fade visually.
-            blockerPanel.transform.SetAsLastSibling();
-
-            // FIX:
-            // Stop decorative images/text
-            // from stealing button clicks.
-            PrepareClinicPanelInput();
-
-            Debug.Log(
-                "Clinic introduction displayed. " +
-                "Waiting for Continue.");
-
-            // The existing Continue button
-            // deactivates Blocker Panel.
-            while (blockerPanel.activeSelf)
-            {
-                yield return null;
-            }
-
-            Debug.Log(
-                "Clinic Continue button pressed.");
+            fadePanel.GetComponent<Image>().color = new Color(0, 0, 0, i * 0.02f);
+            yield return new WaitForSecondsRealtime(0.02f);
         }
-        else
-        {
-            Debug.LogWarning(
-                "No Blocker Panel assigned.");
-        }
-
-        // STEP 4:
-        // Place the fade above the gameplay.
-        fadePanel.transform.SetAsLastSibling();
-
-        // STEP 5:
-        // Reveal Level 2.
-        yield return FadeLevelImage(
-            fadeImage, 1f, 0f);
-
-        // STEP 6:
-        // Restore gameplay.
-        fadeImage.raycastTarget = false;
-        fadePanel.SetActive(false);
-
+        // Put Level 2 Continue Here
+        // Swap Level Cameras
         Time.timeScale = 1f;
-
-        levelTwoTransitionRunning = false;
-
-        onComplete?.Invoke();
-
-        Debug.Log(
-            "Level 2 transition complete.");
-    }
-
-    // ======================================
-    // FADE HELPER
-    // ======================================
-
-    IEnumerator FadeLevelImage(
-        Image image,
-        float startAlpha,
-        float endAlpha)
-    {
-        float elapsed = 0f;
-
-        float duration =
-            Mathf.Max(0.01f, levelFadeDuration);
-
-        image.color =
-            new Color(0f, 0f, 0f, startAlpha);
-
-        while (elapsed < duration)
+        blockerPanel.SetActive(true);
+        yield return new WaitForSecondsRealtime(1f);
+        for (int i = 51; i > 0; i--)
         {
-            elapsed += Time.unscaledDeltaTime;
-
-            float progress =
-                Mathf.Clamp01(elapsed / duration);
-
-            image.color = new Color(
-                0f,
-                0f,
-                0f,
-                Mathf.Lerp(
-                    startAlpha,
-                    endAlpha,
-                    progress));
-
-            yield return null;
+            fadePanel.GetComponent<Image>().color = new Color(0, 0, 0, i * 0.02f);
+            yield return new WaitForSecondsRealtime(0.02f);
         }
-
-        image.color =
-            new Color(0f, 0f, 0f, endAlpha);
+        fadePanel.GetComponent<Image>().raycastTarget = false;
     }
 
     // ======================================
