@@ -587,14 +587,14 @@ public class GameManager : MonoBehaviour
         // NEW:
         // The UI fades to black, switches the
         // level, then fades back into gameplay.
-        ui.PlayLevelTwoTransition(
-            SwitchToLevelTwo,
-            FinishLevelTwoTransition);
+        ui.LevelTwoIntroPanel();
+        SwitchToLevelTwo();
     }
 
     // Called when the screen is completely black.
     void SwitchToLevelTwo()
     {
+        state = GameState.Playing;
         level = 2;
         day = 1;
 
@@ -617,25 +617,6 @@ public class GameManager : MonoBehaviour
 
         Debug.Log(
             "Level 2 initialized: Rural Clinic.");
-    }
-
-    // Called after the fade has fully completed.
-    void FinishLevelTwoTransition()
-    {
-        state = GameState.Playing;
-
-        Time.timeScale = 1f;
-
-        ui.ShowFeedback(
-            "Level 1 complete!\n\n" +
-            "You have reached the rural clinic.\n\n" +
-            "Your existing resources carry over, " +
-            "and you have received extra supplies.\n\n" +
-            "Survive another 14 days while " +
-            "maintaining the clinic.");
-
-        Debug.Log(
-            "Level 2 transition complete.");
     }
 
     // ======================================

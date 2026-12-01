@@ -504,31 +504,6 @@ public class UIManager : MonoBehaviour
     // Inspector references.
     public void LevelTwoIntroPanel()
     {
-        PlayLevelTwoTransition(null, null);
-    }
-
-    public void PlayLevelTwoTransition(
-        Action onBlackout,
-        Action onComplete)
-    {
-        if (levelTwoTransitionRunning)
-            return;
-
-        if (fadePanel == null ||
-            fadePanel.GetComponent<Image>() == null)
-        {
-            Debug.LogWarning(
-                "Fade Panel missing. " +
-                "Skipping Level 2 animation.");
-
-            onBlackout?.Invoke();
-            onComplete?.Invoke();
-
-            return;
-        }
-
-        EnsureFadePanelIndependent();
-
         StartCoroutine(LevelTwoTransition());
     }
 
