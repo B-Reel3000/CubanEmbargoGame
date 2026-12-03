@@ -3,13 +3,16 @@ using UnityEngine;
 
 public class EventManager : MonoBehaviour
 {
-    private const int EventsPerLevel = 5;
+    private const int HavanaEvents = 8;
+    private const int ClinicEvents = 5;
 
     private int currentEvent = -1;
     private int previousEvent = -1;
 
-    // Resource effects for event outcomes.
-    // Negative values are costs; positive values are gains.
+    // ======================================
+    // EVENT DATA
+    // ======================================
+
     private sealed class Effect
     {
         public readonly string Message;
@@ -82,7 +85,6 @@ public class EventManager : MonoBehaviour
         }
     }
 
-    // Shortcuts for defining events.
     private static Effect E(
         string message,
         int money = 0,
@@ -109,14 +111,19 @@ public class EventManager : MonoBehaviour
             failure, chance);
     }
 
-    // Events 0-4: Havana
-    // Events 5-9: Rural Clinic
+    // ======================================
+    // ALL RANDOM EVENTS
+    // ======================================
+
+    // 0-7 = Havana
+    // 8-12 = Rural Clinic
+
     private readonly EventDefinition[] definitions =
         new EventDefinition[]
     {
-        // =====================================
-        // LEVEL 1: HAVANA
-        // =====================================
+        // ==================================
+        // HAVANA: FOOD SHIPMENT
+        // ==================================
 
         new EventDefinition(
             "FOOD SHIPMENT DELAYED\n\n" +
@@ -127,19 +134,16 @@ public class EventManager : MonoBehaviour
                 "Buy Food ($20)",
                 "Spend $20 to gain 5 Food. " +
                 "If unaffordable, lose 8 Health.",
-                E(
-                    "Bought scarce food: -$20, +5 Food.",
+                E("Bought scarce food: -$20, +5 Food.",
                     money: -20, food: 5),
-                E(
-                    "You couldn't afford food: -8 Health.",
+                E("Couldn't afford food: -8 Health.",
                     health: -8)
             ),
 
             C(
                 "Ration Food",
                 "Conserve supplies, but lose 7 Health.",
-                E(
-                    "Your family rationed meals: -7 Health.",
+                E("Rationed meals: -7 Health.",
                     health: -7)
             ),
 
@@ -147,15 +151,17 @@ public class EventManager : MonoBehaviour
                 "Ask Neighbors",
                 "50% chance of +4 Food. " +
                 "Otherwise lose 4 Health.",
-                E(
-                    "Neighbors helped: +4 Food.",
+                E("Neighbors helped: +4 Food.",
                     food: 4),
-                E(
-                    "No neighbors could help: -4 Health.",
+                E("No assistance: -4 Health.",
                     health: -4),
                 chance: 0.5f
             )
         ),
+
+        // ==================================
+        // HAVANA: BLACKOUT
+        // ==================================
 
         new EventDefinition(
             "NEIGHBORHOOD BLACKOUT\n\n" +
@@ -166,34 +172,30 @@ public class EventManager : MonoBehaviour
                 "Use Fuel (1)",
                 "Spend 1 Fuel for backup power. " +
                 "If unavailable, lose 10 Health.",
-                E(
-                    "Used backup power: -1 Fuel.",
+                E("Used backup power: -1 Fuel.",
                     fuel: -1),
-                E(
-                    "No backup fuel: -10 Health.",
+                E("No backup fuel: -10 Health.",
                     health: -10)
             ),
 
             C(
                 "Endure Outage",
-                "Keep your supplies, " +
-                "but lose 10 Health.",
-                E(
-                    "The family endured the blackout: " +
-                    "-10 Health.",
+                "Keep supplies, but lose 10 Health.",
+                E("Endured outage: -10 Health.",
                     health: -10)
             ),
 
             C(
                 "Help Repairs",
-                "Lose 5 Health helping with repairs " +
-                "and earn $8.",
-                E(
-                    "Helped repair the neighborhood: " +
-                    "-5 Health, +$8.",
+                "Lose 5 Health and earn $8.",
+                E("Helped repairs: -5 Health, +$8.",
                     money: 8, health: -5)
             )
         ),
+
+        // ==================================
+        // HAVANA: ILLNESS AT HOME
+        // ==================================
 
         new EventDefinition(
             "ILLNESS AT HOME\n\n" +
@@ -202,15 +204,11 @@ public class EventManager : MonoBehaviour
 
             C(
                 "Use Medicine (1)",
-                "Spend 1 Medicine and restore 12 Health. " +
+                "Spend 1 Medicine to restore 12 Health. " +
                 "If unavailable, lose 12 Health.",
-                E(
-                    "Treated the illness: " +
-                    "-1 Medicine, +12 Health.",
+                E("Treated illness: -1 Medicine, +12 Health.",
                     medicine: -1, health: 12),
-                E(
-                    "No medicine was available: " +
-                    "-12 Health.",
+                E("No Medicine available: -12 Health.",
                     health: -12)
             ),
 
@@ -218,25 +216,23 @@ public class EventManager : MonoBehaviour
                 "Visit Doctor ($15)",
                 "Spend $15 and restore 8 Health. " +
                 "If unaffordable, lose 12 Health.",
-                E(
-                    "Paid for medical care: " +
-                    "-$15, +8 Health.",
+                E("Received care: -$15, +8 Health.",
                     money: -15, health: 8),
-                E(
-                    "Medical care was unaffordable: " +
-                    "-12 Health.",
+                E("Care unavailable: -12 Health.",
                     health: -12)
             ),
 
             C(
                 "Wait It Out",
                 "Keep supplies, but lose 12 Health.",
-                E(
-                    "The untreated illness worsened: " +
-                    "-12 Health.",
+                E("Illness worsened: -12 Health.",
                     health: -12)
             )
         ),
+
+        // ==================================
+        // HAVANA: COMMUNITY KITCHEN
+        // ==================================
 
         new EventDefinition(
             "COMMUNITY KITCHEN\n\n" +
@@ -245,34 +241,30 @@ public class EventManager : MonoBehaviour
 
             C(
                 "Volunteer",
-                "Lose 5 Health from volunteering, " +
-                "but gain 4 Food.",
-                E(
-                    "Helped at the kitchen: " +
-                    "-5 Health, +4 Food.",
+                "Lose 5 Health, but gain 4 Food.",
+                E("Helped at kitchen: -5 Health, +4 Food.",
                     food: 4, health: -5)
             ),
 
             C(
                 "Share Fuel (1)",
-                "Spend 1 Fuel and gain 5 Food. " +
+                "Spend 1 Fuel to gain 5 Food. " +
                 "If unavailable, nothing happens.",
-                E(
-                    "Supplied cooking fuel: " +
-                    "-1 Fuel, +5 Food.",
+                E("Supplied fuel: -1 Fuel, +5 Food.",
                     fuel: -1, food: 5),
-                E(
-                    "No spare fuel was available.")
+                E("No spare fuel available.")
             ),
 
             C(
                 "Go Home",
-                "Decline the offer. " +
                 "No resources change.",
-                E(
-                    "Returned home without participating.")
+                E("Returned home.")
             )
         ),
+
+        // ==================================
+        // HAVANA: PHARMACY STOCK
+        // ==================================
 
         new EventDefinition(
             "PHARMACY STOCK ARRIVES\n\n" +
@@ -281,40 +273,133 @@ public class EventManager : MonoBehaviour
 
             C(
                 "Buy Medicine ($14)",
-                "Spend $14 and gain 2 Medicine. " +
+                "Spend $14 to gain 2 Medicine. " +
                 "If unaffordable, nothing happens.",
-                E(
-                    "Bought medicine: " +
-                    "-$14, +2 Medicine.",
+                E("Bought medicine: -$14, +2 Medicine.",
                     money: -14, medicine: 2),
-                E(
-                    "Not enough money for medicine.")
+                E("Not enough money for medicine.")
             ),
 
             C(
                 "Trade Food (2)",
-                "Spend 2 Food and gain 1 Medicine. " +
+                "Spend 2 Food to gain 1 Medicine. " +
                 "If unavailable, nothing happens.",
-                E(
-                    "Traded food for medicine: " +
-                    "-2 Food, +1 Medicine.",
+                E("Traded supplies: -2 Food, +1 Medicine.",
                     food: -2, medicine: 1),
-                E(
-                    "Not enough food to trade.")
+                E("Not enough Food to trade.")
             ),
 
             C(
                 "Skip Purchase",
-                "Save your supplies. " +
                 "No resources change.",
-                E(
-                    "Kept your resources for another day.")
+                E("Kept resources for another day.")
             )
         ),
 
-        // =====================================
-        // LEVEL 2: RURAL CLINIC
-        // =====================================
+        // ==================================
+        // NEW HAVANA: INJURED RELATIVE
+        // ==================================
+
+        new EventDefinition(
+            "INJURED RELATIVE\n\n" +
+            "A family member is hurt while " +
+            "collecting supplies.",
+
+            C(
+                "Use Medicine (1)",
+                "Spend 1 Medicine to restore 8 Health. " +
+                "Without it, lose 10 Health.",
+                E("Treated injury: -1 Medicine, +8 Health.",
+                    medicine: -1, health: 8),
+                E("Injury worsened: -10 Health.",
+                    health: -10)
+            ),
+
+            C(
+                "Pay for Care ($12)",
+                "Spend $12 to restore 6 Health. " +
+                "If unaffordable, lose 10 Health.",
+                E("Paid for care: -$12, +6 Health.",
+                    money: -12, health: 6),
+                E("Care unaffordable: -10 Health.",
+                    health: -10)
+            ),
+
+            C(
+                "Treat Without Supplies",
+                "Save Medicine, but lose 10 Health.",
+                E("Untreated injury: -10 Health.",
+                    health: -10)
+            )
+        ),
+
+        // ==================================
+        // NEW HAVANA: SICK NEIGHBOR
+        // ==================================
+
+        new EventDefinition(
+            "NEIGHBOR NEEDS MEDICINE\n\n" +
+            "A neighbor offers to exchange " +
+            "scarce food for treatment.",
+
+            C(
+                "Share Medicine (1)",
+                "Spend 1 Medicine to gain 4 Food. " +
+                "If unavailable, nothing changes.",
+                E("Shared Medicine: -1 Medicine, +4 Food.",
+                    medicine: -1, food: 4),
+                E("No Medicine available to share.")
+            ),
+
+            C(
+                "Volunteer Assistance",
+                "Lose 5 Health helping and earn $6.",
+                E("Helped neighbor: -5 Health, +$6.",
+                    health: -5, money: 6)
+            ),
+
+            C(
+                "Decline",
+                "No resources change.",
+                E("Saved resources for the family.")
+            )
+        ),
+
+        // ==================================
+        // NEW HAVANA: COMMUNITY HEALTH
+        // ==================================
+
+        new EventDefinition(
+            "COMMUNITY VACCINE CLINIC\n\n" +
+            "A local health team needs extra " +
+            "supplies and volunteers.",
+
+            C(
+                "Donate Medicine (1)",
+                "Spend 1 Medicine and receive 3 Food. " +
+                "If unavailable, nothing changes.",
+                E("Donated Medicine: -1 Medicine, +3 Food.",
+                    medicine: -1, food: 3),
+                E("No spare Medicine to donate.")
+            ),
+
+            C(
+                "Help Staff",
+                "Lose 6 Health and gain 1 Medicine.",
+                E("Helped staff: -6 Health, +1 Medicine.",
+                    health: -6, medicine: 1)
+            ),
+
+            C(
+                "Go Home",
+                "No resources change.",
+                E("Returned home with supplies intact.")
+            )
+        ),
+
+        // ==================================
+        // RURAL CLINIC: MEDICAL SHORTAGE
+        // ==================================
 
         new EventDefinition(
             "MEDICAL SUPPLY SHORTAGE\n\n" +
@@ -323,25 +408,18 @@ public class EventManager : MonoBehaviour
 
             C(
                 "Buy Supplies ($20)",
-                "Spend $20 and gain 3 Medicine. " +
+                "Spend $20 to gain 3 Medicine. " +
                 "If unaffordable, lose 12 Clinic.",
-                E(
-                    "Purchased supplies: " +
-                    "-$20, +3 Medicine.",
+                E("Bought supplies: -$20, +3 Medicine.",
                     money: -20, medicine: 3),
-                E(
-                    "Supplies were unaffordable: " +
-                    "-12 Clinic.",
+                E("Supplies unaffordable: -12 Clinic.",
                     clinic: -12)
             ),
 
             C(
                 "Ration Supplies",
-                "Keep your Medicine, " +
-                "but lose 12 Clinic.",
-                E(
-                    "Rationing reduced clinic capacity: " +
-                    "-12 Clinic.",
+                "Keep Medicine, but lose 12 Clinic.",
+                E("Rationed supplies: -12 Clinic.",
                     clinic: -12)
             ),
 
@@ -349,17 +427,17 @@ public class EventManager : MonoBehaviour
                 "Request Help",
                 "50% chance of +2 Medicine. " +
                 "Otherwise lose 8 Clinic.",
-                E(
-                    "Emergency help arrived: " +
-                    "+2 Medicine.",
+                E("Help arrived: +2 Medicine.",
                     medicine: 2),
-                E(
-                    "Assistance did not arrive: " +
-                    "-8 Clinic.",
+                E("No help arrived: -8 Clinic.",
                     clinic: -8),
                 chance: 0.5f
             )
         ),
+
+        // ==================================
+        // RURAL CLINIC: GENERATOR FAILURE
+        // ==================================
 
         new EventDefinition(
             "GENERATOR FAILURE\n\n" +
@@ -370,12 +448,9 @@ public class EventManager : MonoBehaviour
                 "Repair ($18)",
                 "Spend $18 to prevent damage. " +
                 "If unaffordable, lose 15 Clinic.",
-                E(
-                    "Repaired the generator: -$18.",
+                E("Repaired generator: -$18.",
                     money: -18),
-                E(
-                    "Generator remained broken: " +
-                    "-15 Clinic.",
+                E("Generator remained broken: -15 Clinic.",
                     clinic: -15)
             ),
 
@@ -383,25 +458,23 @@ public class EventManager : MonoBehaviour
                 "Use Fuel (2)",
                 "Spend 2 Fuel to restore power. " +
                 "If unavailable, lose 15 Clinic.",
-                E(
-                    "Backup generator restored: " +
-                    "-2 Fuel.",
+                E("Restored power: -2 Fuel.",
                     fuel: -2),
-                E(
-                    "Not enough emergency fuel: " +
-                    "-15 Clinic.",
+                E("Not enough Fuel: -15 Clinic.",
                     clinic: -15)
             ),
 
             C(
                 "No Power",
-                "Keep supplies, " +
-                "but lose 15 Clinic.",
-                E(
-                    "The clinic lost power: -15 Clinic.",
+                "Keep supplies, but lose 15 Clinic.",
+                E("Clinic lost power: -15 Clinic.",
                     clinic: -15)
             )
         ),
+
+        // ==================================
+        // RURAL CLINIC: PATIENT SURGE
+        // ==================================
 
         new EventDefinition(
             "PATIENT SURGE\n\n" +
@@ -410,37 +483,32 @@ public class EventManager : MonoBehaviour
 
             C(
                 "Treat with Medicine",
-                "Spend 1 Medicine and restore 14 Clinic. " +
+                "Spend 1 Medicine to restore 14 Clinic. " +
                 "If unavailable, lose 12 Clinic.",
-                E(
-                    "Patients received treatment: " +
-                    "-1 Medicine, +14 Clinic.",
+                E("Treated patients: -1 Medicine, +14 Clinic.",
                     medicine: -1, clinic: 14),
-                E(
-                    "No medicine remained: " +
-                    "-12 Clinic.",
+                E("No Medicine remained: -12 Clinic.",
                     clinic: -12)
             ),
 
             C(
                 "Work Overtime",
                 "Lose 7 Health to restore 8 Clinic.",
-                E(
-                    "The team worked overtime: " +
-                    "-7 Health, +8 Clinic.",
+                E("Worked overtime: -7 Health, +8 Clinic.",
                     health: -7, clinic: 8)
             ),
 
             C(
                 "Turn Patients Away",
-                "Conserve supplies, " +
-                "but lose 12 Clinic.",
-                E(
-                    "Staff turned patients away: " +
-                    "-12 Clinic.",
+                "Keep supplies, but lose 12 Clinic.",
+                E("Turned patients away: -12 Clinic.",
                     clinic: -12)
             )
         ),
+
+        // ==================================
+        // RURAL CLINIC: REFRIGERATION
+        // ==================================
 
         new EventDefinition(
             "REFRIGERATION FAILURE\n\n" +
@@ -451,11 +519,9 @@ public class EventManager : MonoBehaviour
                 "Use Fuel (1)",
                 "Spend 1 Fuel to preserve supplies. " +
                 "If unavailable, lose 6 Clinic.",
-                E(
-                    "Emergency cooling worked: -1 Fuel.",
+                E("Emergency cooling worked: -1 Fuel.",
                     fuel: -1),
-                E(
-                    "No fuel for cold storage: -6 Clinic.",
+                E("No Fuel for cooling: -6 Clinic.",
                     clinic: -6)
             ),
 
@@ -463,29 +529,26 @@ public class EventManager : MonoBehaviour
                 "Pay Repair ($12)",
                 "Spend $12 to repair refrigeration. " +
                 "If unaffordable, lose 6 Clinic.",
-                E(
-                    "Refrigeration repaired: -$12.",
+                E("Refrigeration repaired: -$12.",
                     money: -12),
-                E(
-                    "Repairs were unaffordable: -6 Clinic.",
+                E("Repairs unaffordable: -6 Clinic.",
                     clinic: -6)
             ),
 
             C(
                 "Let Supplies Spoil",
                 "Lose 1 Medicine and 6 Clinic. " +
-                "If you have no Medicine, " +
-                "lose 6 Clinic.",
-                E(
-                    "Medicine spoiled: " +
-                    "-1 Medicine, -6 Clinic.",
+                "Without Medicine, lose 6 Clinic.",
+                E("Supplies spoiled: -1 Medicine, -6 Clinic.",
                     medicine: -1, clinic: -6),
-                E(
-                    "Care deteriorated without " +
-                    "refrigeration: -6 Clinic.",
+                E("Care deteriorated: -6 Clinic.",
                     clinic: -6)
             )
         ),
+
+        // ==================================
+        // RURAL CLINIC: RELIEF DELIVERY
+        // ==================================
 
         new EventDefinition(
             "RELIEF DELIVERY\n\n" +
@@ -494,59 +557,50 @@ public class EventManager : MonoBehaviour
 
             C(
                 "Help Unload",
-                "Lose 5 Health helping, " +
-                "but gain 3 Medicine.",
-                E(
-                    "Helped unload supplies: " +
-                    "-5 Health, +3 Medicine.",
+                "Lose 5 Health, but gain 3 Medicine.",
+                E("Helped unload: -5 Health, +3 Medicine.",
                     health: -5, medicine: 3)
             ),
 
             C(
                 "Pay Transport ($10)",
-                "Spend $10 and gain 4 Food " +
-                "and 1 Medicine. " +
+                "Spend $10 to gain 4 Food and 1 Medicine. " +
                 "If unaffordable, nothing happens.",
-                E(
-                    "Paid transport for relief supplies: " +
-                    "-$10, +4 Food, +1 Medicine.",
+                E("Paid transport: -$10, +4 Food, +1 Medicine.",
                     money: -10, food: 4, medicine: 1),
-                E(
-                    "Couldn't pay transport costs.")
+                E("Couldn't afford transport.")
             ),
 
             C(
                 "Decline Delivery",
-                "Keep resources. " +
-                "Nothing changes.",
-                E(
-                    "Declined the delivery.")
+                "No resources change.",
+                E("Declined delivery.")
             )
         )
     };
 
-    // =====================================
+    // ======================================
     // EVENT SELECTION
-    // =====================================
+    // ======================================
 
     public void GenerateEvent(int level)
     {
-        int first = level == 1
-            ? 0
-            : EventsPerLevel;
+        int first =
+            level == 1 ? 0 : HavanaEvents;
 
-        int choice = Random.Range(
-            first, first + EventsPerLevel);
+        int count =
+            level == 1 ? HavanaEvents : ClinicEvents;
 
-        // Avoid repeating the previous event.
-        if (choice == previousEvent)
+        int choice =
+            Random.Range(first, first + count);
+
+        // Avoid immediately repeating an event.
+        if (choice == previousEvent && count > 1)
         {
-            int offset = Random.Range(
-                1, EventsPerLevel);
+            int offset = Random.Range(1, count);
 
             choice = first +
-                (choice - first + offset) %
-                EventsPerLevel;
+                (choice - first + offset) % count;
         }
 
         currentEvent = choice;
@@ -571,7 +625,6 @@ public class EventManager : MonoBehaviour
             .Choices[choice - 1].Label;
     }
 
-    // Used by the event hover tooltips.
     public string GetChoiceTooltip(int choice)
     {
         if (currentEvent < 0 ||
@@ -582,9 +635,9 @@ public class EventManager : MonoBehaviour
             .Choices[choice - 1].Tooltip;
     }
 
-    // =====================================
+    // ======================================
     // EVENT RESOLUTION
-    // =====================================
+    // ======================================
 
     public string ResolveEvent(
         int choice,
@@ -597,8 +650,8 @@ public class EventManager : MonoBehaviour
             return "Invalid event choice.";
         }
 
-        Choice option = definitions[currentEvent]
-            .Choices[choice - 1];
+        Choice option =
+            definitions[currentEvent].Choices[choice - 1];
 
         Effect outcome;
 

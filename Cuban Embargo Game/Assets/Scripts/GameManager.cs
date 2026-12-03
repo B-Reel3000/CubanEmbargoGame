@@ -191,8 +191,6 @@ public class GameManager : MonoBehaviour
         {
             ResolveEncounter(choice);
         }
-
-        // No input is accepted during Transitioning.
     }
 
     // ======================================
@@ -233,10 +231,6 @@ public class GameManager : MonoBehaviour
 
     void SetLevelEnvironment(int targetLevel)
     {
-        // Only switch environment GameObjects if
-        // BOTH references have been assigned.
-        // Otherwise, leave the scene unchanged.
-
         if (havanaEnvironment == null ||
             ruralClinicEnvironment == null)
             return;
@@ -391,10 +385,10 @@ public class GameManager : MonoBehaviour
 
             // REST
             case 5:
-                resources.ChangeHealth(12);
+                resources.ChangeHealth(8);
 
                 pendingActionDescription =
-                    "Rested: +12 Health.";
+                    "Rested: +8 Health.";
                 break;
 
             // SEEK ASSISTANCE
@@ -444,7 +438,6 @@ public class GameManager : MonoBehaviour
                 return;
         }
 
-        // Apply the predictable daily resource costs.
         resources.ApplyDailyCosts(level, day);
 
         pendingActionDescription +=
@@ -453,8 +446,6 @@ public class GameManager : MonoBehaviour
         if (CheckGameOver())
             return;
 
-        // No random events on Day 1.
-        // 25% chance on Days 2-14.
         if (day > 1 && Random.value < EventChance)
         {
             BeginEncounter();
@@ -577,46 +568,51 @@ public class GameManager : MonoBehaviour
 
     void StartLevelTwo()
     {
-        // NEW:
-        // Lock gameplay while the transition runs.
         state = GameState.Transitioning;
 
         Debug.Log(
             "Havana completed. Starting Level 2 transition.");
 
-        // NEW:
-        // The UI fades to black, switches the
-        // level, then fades back into gameplay.
+        // Keep your teammate's original
+        // transition exactly as it is.
         ui.LevelTwoIntroPanel();
+
         SwitchToLevelTwo();
     }
 
-    // Called when the screen is completely black.
     void SwitchToLevelTwo()
     {
-        state = GameState.Playing;
         level = 2;
         day = 1;
 
-        // Carry over the Havana resources.
+        // Carry over existing resources.
         resources.AddMoney(25);
         resources.AddFood(6);
         resources.AddFuel(2);
         resources.AddMedicine(2);
 
-        // Optional separate 3D environment.
         SetLevelEnvironment(2);
 
-        // Prepare the Level 2 HUD while hidden
-        // behind the transition overlay.
+        // Prepare the existing Level 2 UI.
         ui.ShowDay(resources, level, day);
 
-        // ShowDay normally enables gameplay.
-        // Keep gameplay locked until fade finishes.
-        state = GameState.Transitioning;
+        // ==================================
+        // FIX: LEVEL 2 GAMEPLAY STATE
+        // ==================================
+
+        // Previously this was set back to
+        // GameState.Transitioning, which made
+        // every Level 2 action button do nothing.
+        //
+        // The original UIManager still handles
+        // the fade and Continue introduction.
+        // We only need to unlock the game state.
+
+        state = GameState.Playing;
 
         Debug.Log(
-            "Level 2 initialized: Rural Clinic.");
+            "Level 2 initialized: Rural Clinic. " +
+            "Gameplay state is Playing.");
     }
 
     // ======================================

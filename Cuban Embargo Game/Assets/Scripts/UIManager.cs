@@ -129,9 +129,6 @@ public class UIManager : MonoBehaviour
             if (fadeImage != null)
             {
                 fadeImage.color = Color.clear;
-
-                // FIX: The fade never needs
-                // to intercept mouse input.
                 fadeImage.raycastTarget = false;
             }
 
@@ -500,8 +497,6 @@ public class UIManager : MonoBehaviour
     // LEVEL 2 TRANSITION
     // ======================================
 
-    // Kept for compatibility with existing
-    // Inspector references.
     public void LevelTwoIntroPanel()
     {
         StartCoroutine(LevelTwoTransition());
@@ -534,7 +529,7 @@ public class UIManager : MonoBehaviour
     }
 
     // ======================================
-    // FIX CLINIC PANEL CLICK INPUT
+    // CLINIC PANEL CLICK INPUT
     // ======================================
 
     void PrepareClinicPanelInput()
@@ -542,28 +537,18 @@ public class UIManager : MonoBehaviour
         if (blockerPanel == null)
             return;
 
-        // Decorative graphics can accidentally
-        // block clicks on the Continue button.
-        //
-        // Disable raycasts on decorative graphics
-        // while preserving Button graphics.
-
         Graphic[] graphics =
             blockerPanel.GetComponentsInChildren<Graphic>(
                 true);
 
         foreach (Graphic graphic in graphics)
         {
-            // Keep the root panel background
-            // available to block clicks outside
-            // the introduction.
             if (graphic.gameObject == blockerPanel)
                 continue;
 
             graphic.raycastTarget = false;
         }
 
-        // Re-enable the actual button graphics.
         Button[] buttons =
             blockerPanel.GetComponentsInChildren<Button>(
                 true);
@@ -581,29 +566,41 @@ public class UIManager : MonoBehaviour
     }
 
     // ======================================
-    // LEVEL 2 TRANSITION COROUTINE
+    // ORIGINAL LEVEL 2 TRANSITION COROUTINE
     // ======================================
 
     IEnumerator LevelTwoTransition()
     {
         Time.timeScale = 0f;
+
         fadePanel.SetActive(true);
         fadePanel.GetComponent<Image>().raycastTarget = true;
+
         for (int i = 0; i < 51; i++)
         {
-            fadePanel.GetComponent<Image>().color = new Color(0, 0, 0, i * 0.02f);
+            fadePanel.GetComponent<Image>().color =
+                new Color(0, 0, 0, i * 0.02f);
+
             yield return new WaitForSecondsRealtime(0.02f);
         }
+
         // Put Level 2 Continue Here
         // Swap Level Cameras
+
         Time.timeScale = 1f;
+
         blockerPanel.SetActive(true);
+
         yield return new WaitForSecondsRealtime(1f);
+
         for (int i = 51; i > 0; i--)
         {
-            fadePanel.GetComponent<Image>().color = new Color(0, 0, 0, i * 0.02f);
+            fadePanel.GetComponent<Image>().color =
+                new Color(0, 0, 0, i * 0.02f);
+
             yield return new WaitForSecondsRealtime(0.02f);
         }
+
         fadePanel.GetComponent<Image>().raycastTarget = false;
     }
 

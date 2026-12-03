@@ -11,7 +11,6 @@ public class ResourceManager : MonoBehaviour
     public int Health { get; private set; }
     public int ClinicCondition { get; private set; }
 
-    // Explains automatic resource costs to the player.
     public string LastDailyReport { get; private set; } = "";
 
     public void ResetResources()
@@ -84,56 +83,79 @@ public class ResourceManager : MonoBehaviour
             ClinicCondition + amount, 0, 100);
     }
 
+    // ======================================
+    // DAILY RESOURCE CONSUMPTION
+    // ======================================
+
     public void ApplyDailyCosts(int level, int day)
     {
         List<string> changes = new List<string>();
 
-        // The family needs two Food every day.
+        // Food: 2 per day.
         int foodConsumed = Mathf.Min(Food, 2);
         Food -= foodConsumed;
 
         changes.Add(
             "Family meals: -" + foodConsumed + " Food");
 
-        // Each missing Food causes -6 Health.
         int missingFood = 2 - foodConsumed;
 
         if (missingFood > 0)
         {
-            int healthPenalty = 6 * missingFood;
-
-            ChangeHealth(-healthPenalty);
+            int penalty = 6 * missingFood;
+            ChangeHealth(-penalty);
 
             changes.Add(
                 "Food shortage: -" +
-                healthPenalty + " Health");
+                penalty + " Health");
         }
 
-        // Fuel is consumed every even-numbered day.
+        // Fuel: every second day.
         if (day % 2 == 0)
         {
             if (UseFuel(1))
             {
-                changes.Add(
-                    "Power/cooking: -1 Fuel");
+                changes.Add("Power/cooking: -1 Fuel");
             }
             else if (level == 1)
             {
                 ChangeHealth(-7);
-
-                changes.Add(
-                    "No fuel in Havana: -7 Health");
+                changes.Add("No fuel in Havana: -7 Health");
             }
             else
             {
                 ChangeClinic(-8);
-
-                changes.Add(
-                    "Clinic without fuel: -8 Clinic");
+                changes.Add("Clinic without fuel: -8 Clinic");
             }
         }
 
-        // The clinic experiences daily demand.
+        // NEW: Medicine every third day.
+        if (day % 3 == 0)
+        {
+            if (UseMedicine(1))
+            {
+                changes.Add(
+                    "Routine medical care: -1 Medicine");
+            }
+            else if (level == 1)
+            {
+                ChangeHealth(-6);
+
+                changes.Add(
+                    "No Medicine for routine care: " +
+                    "-6 Health");
+            }
+            else
+            {
+                ChangeClinic(-6);
+
+                changes.Add(
+                    "No Medicine for clinic care: " +
+                    "-6 Clinic");
+            }
+        }
+
+        // Existing clinic condition consumption.
         if (level == 2)
         {
             ChangeClinic(-6);

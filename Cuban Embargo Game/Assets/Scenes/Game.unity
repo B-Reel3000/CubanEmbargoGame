@@ -2415,7 +2415,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Regain 12 Health
+  m_text: Regain 8 Health
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 63e79a82d82611e44b37655591e5abb3, type: 2}
   m_sharedMaterial: {fileID: -1011549406829142533, guid: 63e79a82d82611e44b37655591e5abb3, type: 2}
@@ -12450,6 +12450,8 @@ MonoBehaviour:
   introTransition: {fileID: 1649476613}
   havanaEnvironment: {fileID: 0}
   ruralClinicEnvironment: {fileID: 0}
+  havanaCamera: {fileID: 0}
+  ruralClinicCamera: {fileID: 0}
 --- !u!114 &1649476612
 MonoBehaviour:
   m_ObjectHideFlags: 0
