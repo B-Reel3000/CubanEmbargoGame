@@ -17,6 +17,13 @@ public class GameManager : MonoBehaviour
         Victory
     }
 
+    [Header("Cameras")]
+    [SerializeField] private Camera lv1Camera;
+    [SerializeField] private Camera lv2Camera;
+
+    [Header("Pause")]
+    [SerializeField] private GameObject pausePanel;
+
     [Header("Game Systems")]
     [SerializeField] private ResourceManager resources;
     [SerializeField] private EventManager events;
@@ -61,6 +68,8 @@ public class GameManager : MonoBehaviour
 
     void Start()
     {
+        pausePanel.SetActive(false);
+
         if (resources == null)
             resources = GetComponent<ResourceManager>();
 
@@ -102,7 +111,7 @@ public class GameManager : MonoBehaviour
     // MENU
     // ======================================
 
-    void ShowMenu()
+    public void ShowMenu()
     {
         state = GameState.Menu;
 
@@ -207,6 +216,9 @@ public class GameManager : MonoBehaviour
         resources.ResetResources();
 
         pendingActionDescription = "";
+
+        lv1Camera.enabled = true;
+        lv2Camera.enabled = false;
 
         SetLevelEnvironment(1);
 
@@ -636,5 +648,24 @@ public class GameManager : MonoBehaviour
 
         Debug.Log(
             "Victory! Both 14-day levels completed.");
+    }
+
+    // ======================================
+    // PAUSE MENU
+    // ======================================
+
+    private void Update()
+    {
+        if (state == GameState.Playing && (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.Q) ) )
+        {
+            if (pausePanel.activeInHierarchy)
+            {
+                pausePanel.SetActive(false);
+            }
+            else
+            {
+                pausePanel.SetActive(true);
+            }
+        }
     }
 }

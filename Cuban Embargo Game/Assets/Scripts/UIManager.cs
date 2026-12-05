@@ -39,6 +39,10 @@ public class UIManager : MonoBehaviour
     [SerializeField] private Button choice2Button;
     [SerializeField] private Button choice3Button;
 
+    [Header("Cameras")]
+    [SerializeField] private Camera lv1Camera;
+    [SerializeField] private Camera lv2Camera;
+
     [Header("Level 2 Transition")]
     [SerializeField] private float levelFadeDuration = 1f;
 
@@ -250,8 +254,11 @@ public class UIManager : MonoBehaviour
 
     void HideActionButtons()
     {
-        foreach (Button button in actionButtons)
+        foreach (Button button in actionButtons) {
             button.gameObject.SetActive(false);
+            button.transform.GetChild(1).gameObject.SetActive(false);
+            button.transform.GetChild(0).GetComponent<TMP_Text>().alpha = 1.0f;
+        }
     }
 
     void HideResources()
@@ -487,10 +494,8 @@ public class UIManager : MonoBehaviour
 
         SetButton(
             actionButtons[6],
-            true,
-            level == 1
-                ? "Use Medicine\n(1)"
-                : "Treat Patients\n(1)");
+            level == 2,
+            "Treat Patients\n(1 Medicine)");
     }
 
     // ======================================
@@ -584,8 +589,10 @@ public class UIManager : MonoBehaviour
             yield return new WaitForSecondsRealtime(0.02f);
         }
 
-        // Put Level 2 Continue Here
-        // Swap Level Cameras
+        treatPatientsButton.gameObject.SetActive(true);
+
+        lv1Camera.enabled = false;
+        lv2Camera.enabled = true;
 
         Time.timeScale = 1f;
 
