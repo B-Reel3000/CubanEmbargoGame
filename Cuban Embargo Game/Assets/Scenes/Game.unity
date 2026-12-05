@@ -2799,7 +2799,6 @@ GameObject:
   m_Component:
   - component: {fileID: 293090398}
   - component: {fileID: 293090397}
-  - component: {fileID: 293090396}
   - component: {fileID: 293090399}
   m_Layer: 0
   m_Name: Main Camera
@@ -2808,14 +2807,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!81 &293090396
-AudioListener:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 293090395}
-  m_Enabled: 1
 --- !u!20 &293090397
 Camera:
   m_ObjectHideFlags: 0
@@ -5246,6 +5237,7 @@ GameObject:
   - component: {fileID: 718428758}
   - component: {fileID: 718428757}
   - component: {fileID: 718428759}
+  - component: {fileID: 718428760}
   m_Layer: 0
   m_Name: AudioManager
   m_TagString: Audio
@@ -5383,6 +5375,14 @@ MonoBehaviour:
   - {fileID: 8300000, guid: ce62bd075dacf6949a0c0658caa5a116, type: 3}
   - {fileID: 8300000, guid: 74bc345ec2100e544b79187353c951f0, type: 3}
   - {fileID: 8300000, guid: 0763944fd2af41242b5e50d1a2ab1c27, type: 3}
+--- !u!81 &718428760
+AudioListener:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 718428756}
+  m_Enabled: 1
 --- !u!1 &735483128
 GameObject:
   m_ObjectHideFlags: 0
@@ -7431,7 +7431,6 @@ GameObject:
   m_Component:
   - component: {fileID: 939853786}
   - component: {fileID: 939853785}
-  - component: {fileID: 939853784}
   - component: {fileID: 939853783}
   m_Layer: 0
   m_Name: Level 2 Cam
@@ -7484,14 +7483,6 @@ MonoBehaviour:
     m_VarianceClampScale: 0.9
     m_ContrastAdaptiveSharpening: 0
   m_Version: 2
---- !u!81 &939853784
-AudioListener:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 939853782}
-  m_Enabled: 1
 --- !u!20 &939853785
 Camera:
   m_ObjectHideFlags: 0
