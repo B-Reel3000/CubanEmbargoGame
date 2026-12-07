@@ -7612,6 +7612,18 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 1
+      - m_Target: {fileID: 718428759}
+        m_TargetAssemblyTypeName: AudioManager, Assembly-CSharp
+        m_MethodName: PlayTrack
+        m_Mode: 3
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 1
 --- !u!114 &779544502
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -15563,7 +15575,7 @@ MonoBehaviour:
   choice2Button: {fileID: 1039228899}
   choice3Button: {fileID: 2030053654}
   lv1Camera: {fileID: 293090397}
-  lv2Camera: {fileID: 293090397}
+  lv2Camera: {fileID: 939853785}
   levelFadeDuration: 1
   menuPanel: {fileID: 543964923}
   topHUDBackground: {fileID: 38482541}
@@ -15600,8 +15612,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2249686c74a2a094ca0604a234a16dd3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameManager
-  lv1Camera: {fileID: 293090397}
-  lv2Camera: {fileID: 939853785}
   pausePanel: {fileID: 811135254}
   resources: {fileID: 1649476610}
   events: {fileID: 1649476612}

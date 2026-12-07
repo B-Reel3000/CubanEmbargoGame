@@ -17,10 +17,6 @@ public class GameManager : MonoBehaviour
         Victory
     }
 
-    [Header("Cameras")]
-    [SerializeField] private Camera lv1Camera;
-    [SerializeField] private Camera lv2Camera;
-
     [Header("Pause")]
     [SerializeField] private GameObject pausePanel;
 
@@ -149,6 +145,8 @@ public class GameManager : MonoBehaviour
 
         state = GameState.Intro;
 
+        ui.ToggleCam(1);
+
         if (introTransition != null)
         {
             introTransition.PlayIntro(StartNewGame);
@@ -216,9 +214,6 @@ public class GameManager : MonoBehaviour
         resources.ResetResources();
 
         pendingActionDescription = "";
-
-        lv1Camera.enabled = true;
-        lv2Camera.enabled = false;
 
         SetLevelEnvironment(1);
 

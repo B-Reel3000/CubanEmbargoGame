@@ -280,6 +280,23 @@ public class UIManager : MonoBehaviour
         }
     }
 
+    public void ToggleCam(int i)
+    {
+        switch (i) {
+            case 1:
+                lv1Camera.enabled = true;
+                lv2Camera.enabled = false;
+                return;
+            case 2:
+                lv1Camera.enabled = false;
+                lv2Camera.enabled = true;
+                return;
+            default:
+                Debug.Log("Invalid Camera");
+                return;
+        }
+    }
+
     // ======================================
     // PLAYER FEEDBACK
     // ======================================
@@ -591,10 +608,9 @@ public class UIManager : MonoBehaviour
 
         treatPatientsButton.gameObject.SetActive(true);
 
-        lv1Camera.enabled = false;
-        lv2Camera.enabled = true;
-
         Time.timeScale = 1f;
+
+        ToggleCam(2);
 
         blockerPanel.SetActive(true);
 
